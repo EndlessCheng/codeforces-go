@@ -18,7 +18,7 @@ $$
 b[i] = (i+1)\cdot \textit{nums}[i]
 $$
 
-加权和就变成了两个普通子数组之和
+加权和就变成了两个普通子数组的和
 
 $$
 \sum_{i=\ell}^{r} b[i] - \ell \sum_{i=\ell}^{r} \textit{nums}[i]
@@ -69,6 +69,67 @@ class Solution:
         for i, x in enumerate(nums, 1):  # 下标从 1 开始
             t1.update(i, x)
             t2.update(i, i * x)
+
+        ans = []
+        for op, i, v in queries:
+            if op == 1:
+                delta = v - nums[i]
+                t1.update(i + 1, delta)
+                t2.update(i + 1, (i + 1) * delta)
+                nums[i] = v
+            else:
+                l, r = i, v
+                s1 = t1.query(l + 1, r + 1)
+                s2 = t2.query(l + 1, r + 1)
+                ans.append(s2 - l * s1)
+
+        return ans
+```
+
+```py [sol-Python3 O(n) 初始化]
+# 模板来源 https://leetcode.cn/discuss/post/3583665/
+class FenwickTree:
+    def __init__(self, nums: list[int]):
+        n = len(nums)
+        t = [0] * (n + 1)  # 使用下标 1 到 n
+        for i, x in enumerate(nums, 1):  # i 从 1 开始
+            t[i] += x
+            nxt = i + (i & -i)  # 下一个关键区间的右端点
+            if nxt <= n:
+                t[nxt] += t[i]
+        self.tree = t
+
+    # a[i] 增加 val
+    # 1 <= i <= n
+    # 时间复杂度 O(log n)
+    def update(self, i: int, val: int) -> None:
+        t = self.tree
+        while i < len(t):
+            t[i] += val
+            i += i & -i
+
+    # 计算前缀和 a[1] + ... + a[i]
+    # 1 <= i <= n
+    # 时间复杂度 O(log n)
+    def pre(self, i: int) -> int:
+        t = self.tree
+        res = 0
+        while i > 0:
+            res += t[i]
+            i &= i - 1
+        return res
+
+    # 计算区间和 a[l] + ... + a[r]
+    # 1 <= l <= r <= n
+    # 时间复杂度 O(log n)
+    def query(self, l: int, r: int) -> int:
+        return self.pre(r) - self.pre(l - 1)
+
+
+class Solution:
+    def rangeWeightedSum(self, nums: list[int], queries: list[list[int]]) -> list[int]:
+        t1 = FenwickTree(nums)
+        t2 = FenwickTree([i * x for i, x in enumerate(nums, 1)])
 
         ans = []
         for op, i, v in queries:
@@ -255,10 +316,8 @@ func rangeWeightedSum(nums []int, queries [][]int) (ans []int64) {
 
 #### 复杂度分析
 
-- 时间复杂度：$\mathcal{O}((n+q)\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度。
-- 空间复杂度：$\mathcal{O}()$。
-
-**优化**：可以 $\mathcal{O}(n)$ 初始化树状数组，从而做到 $\mathcal{O}(n + q\log n)$ 的时间复杂度。见 [带你发明树状数组](https://leetcode.cn/problems/range-sum-query-mutable/solution/dai-ni-fa-ming-shu-zhuang-shu-zu-fu-shu-lyfll/)。
+- 时间复杂度：$\mathcal{O}((n+q)\log n)$ 或 $\mathcal{O}(n + q\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度。$\mathcal{O}(n)$ 初始化树状数组可以做到 $\mathcal{O}(n + q\log n)$ 的时间复杂度，见 Python3 写法二。
+- 空间复杂度：$\mathcal{O}(n)$。返回值不计入。
 
 ## 专题训练
 
