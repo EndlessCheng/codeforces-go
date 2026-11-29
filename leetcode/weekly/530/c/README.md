@@ -30,6 +30,8 @@
 
 周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
 
+## 写法一：二分查找
+
 ```py [sol-Python3]
 class Solution:
     def maxRevenue(self, positions: list[int], revenue: list[int], gap: int, boost: int) -> int:
@@ -55,6 +57,7 @@ class Solution {
 
         for (int i = 0; i < n; i++) {
             int p = positions[i];
+            // positions 没有重复元素，可以用库函数二分
             int k = Arrays.binarySearch(positions, 0, i, p - gap + 1);
             if (k < 0) k = ~k; // 见 Arrays.binarySearch 源码
             int k2 = Arrays.binarySearch(positions, 0, i, p - gap * 2 + 1);
@@ -116,6 +119,109 @@ func maxRevenue(positions []int, revenue []int, gap int, boost int) int64 {
 #### 复杂度分析
 
 - 时间复杂度：$\mathcal{O}(n\log n)$，其中 $n$ 是 $\textit{positions}$ 的长度。
+- 空间复杂度：$\mathcal{O}(n)$。
+
+## 写法二：三指针
+
+```py [sol-Python3]
+class Solution:
+    def maxRevenue(self, positions: list[int], revenue: list[int], gap: int, boost: int) -> int:
+        n = len(positions)
+        f = [[0] * 3 for _ in range(n + 1)]
+        k = k2 = 0
+
+        for i, (p, r) in enumerate(zip(positions, revenue)):
+            while positions[k] <= p - gap:
+                k += 1
+            while positions[k2] <= p - gap * 2:
+                k2 += 1
+            f[i + 1][0] = max(f[i][0], f[k][0] + r)
+            f[i + 1][1] = max(f[i][1], f[k2][0] + boost * r)
+            f[i + 1][2] = max(f[i][2], f[k][2] + r, f[k2][1] + r)
+
+        return max(f[n][1], f[n][2])
+```
+
+```java [sol-Java]
+class Solution {
+    public long maxRevenue(int[] positions, int[] revenue, int gap, int boost) {
+        int n = positions.length;
+        long[][] f = new long[n + 1][3];
+        int k = 0;
+        int k2 = 0;
+
+        for (int i = 0; i < n; i++) {
+            int p = positions[i];
+            while (positions[k] <= p - gap) {
+                k++;
+            }
+            while (positions[k2] <= p - gap * 2) {
+                k2++;
+            }
+            int r = revenue[i];
+            f[i + 1][0] = Math.max(f[i][0], f[k][0] + r);
+            f[i + 1][1] = Math.max(f[i][1], f[k2][0] + (long) boost * r);
+            f[i + 1][2] = Math.max(f[i][2], Math.max(f[k][2], f[k2][1]) + r);
+        }
+
+        return Math.max(f[n][1], f[n][2]);
+    }
+}
+```
+
+```cpp [sol-C++]
+class Solution {
+public:
+    long long maxRevenue(vector<int>& positions, vector<int>& revenue, int gap, int boost) {
+        int n = positions.size();
+        vector<array<long long, 3>> f(n + 1);
+        int k = 0, k2 = 0;
+
+        for (int i = 0; i < n; i++) {
+            int p = positions[i];
+            while (positions[k] <= p - gap) {
+                k++;
+            }
+            while (positions[k2] <= p - gap * 2) {
+                k2++;
+            }
+            int r = revenue[i];
+            f[i + 1][0] = max(f[i][0], f[k][0] + r);
+            f[i + 1][1] = max(f[i][1], f[k2][0] + 1LL * boost * r);
+            f[i + 1][2] = max(f[i][2], max(f[k][2], f[k2][1]) + r);
+        }
+
+        return max(f[n][1], f[n][2]);
+    }
+};
+```
+
+```go [sol-Go]
+func maxRevenue(positions []int, revenue []int, gap int, boost int) int64 {
+	n := len(positions)
+	f := make([][3]int, n+1)
+	k, k2 := 0, 0
+
+	for i, p := range positions {
+		for positions[k] <= p-gap {
+			k++
+		}
+		for positions[k2] <= p-gap*2 {
+			k2++
+		}
+		r := revenue[i]
+		f[i+1][0] = max(f[i][0], f[k][0]+r)
+		f[i+1][1] = max(f[i][1], f[k2][0]+boost*r)
+		f[i+1][2] = max(f[i][2], max(f[k][2], f[k2][1])+r)
+	}
+
+	return int64(max(f[n][1], f[n][2]))
+}
+```
+
+#### 复杂度分析
+
+- 时间复杂度：$\mathcal{O}(n)$，其中 $n$ 是 $\textit{positions}$ 的长度。
 - 空间复杂度：$\mathcal{O}(n)$。
 
 ## 附：二分查找常用转化表
