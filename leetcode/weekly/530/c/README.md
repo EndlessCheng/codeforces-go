@@ -2,7 +2,7 @@
 
 本质上来说，我们要从 $\textit{revenue}$ 中选一个合法子序列（满足距离约束），把其中至多一个数乘以 $\textit{boost}$，求所选元素之和的最大值。
 
-在从左到右选数的过程在，我们会经历三个阶段：
+在从左到右选数的过程中，我们会经历三个阶段：
 
 1. 尚未用过 $\textit{boost}$。
 2. 上一个选的数乘了 $\textit{boost}$。
@@ -20,15 +20,15 @@
 - 选，设 $k$ 是满足 $\textit{position}[i] - \textit{position}[k]\ge \textit{gap}$ 的最大下标（如果不存在则为 $-1$），设 $k_2$ 是满足 $\textit{position}[i] - \textit{position}[k]\ge 2\cdot\textit{gap}$ 的最大下标（如果不存在则为 $-1$），那么问题变成在 $[0,k]$ 中选一个合法子序列，所选元素之和的最大值，即 $f[k+1][j]$；在 $[0,k_2]$ 中选一个合法子序列，所选元素之和的最大值，即 $f[k_2+1][j]$。
     - 对于 $j=0$，从 $f[k+1][0]$ 转移过来，即 $f[i+1][0] = f[k+1][0] + \textit{revenue}[i]$。
     - 对于 $j=1$，从 $f[k_2+1][0]$ 转移过来，即 $f[i+1][1] = f[k_2+1][0] + \textit{boost}\cdot \textit{revenue}[i]$。
-    - 对于 $j=2$，如果上一个数没用 $\textit{boost}$，则从 $f[k+1][2]$ 转移过来，否则从 $f[k_2+1][1]$ 转移过来，二者取最大值，即 $f[i+1][2] = \max(f[k+1][2],f[k_2+1][1]) + \textit{revenue}[i]$。
+    - 对于 $j=2$，如果子序列上一个数没用 $\textit{boost}$，则从 $f[k+1][2]$ 转移过来，否则从 $f[k_2+1][1]$ 转移过来，二者取最大值，即 $f[i+1][2] = \max(f[k+1][2],f[k_2+1][1]) + \textit{revenue}[i]$。
 
 选或不选取最大值，即为 $f[i+1][j]$。
 
 初始值：$f[0][j] = 0$。注：本题没有负数，无需初始化成 $-\infty$。
 
-答案：$\max(f[n][1],f[n][2])$。
+答案：$\max(f[n][1],f[n][2])$。由于 $f[n][2]$ 包含了不用 $\textit{boost}$ 的方案，所以 $f[n][2]\ge f[n][0]$。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1ou1jzgEXC/?t=4m46s)，欢迎点赞关注~
 
 ## 写法一：二分查找
 
@@ -232,6 +232,12 @@ func maxRevenue(positions []int, revenue []int, gap int, boost int) int64 {
 | $> x$ 的第一个元素的下标 | $\texttt{lowerBound}(\textit{nums},x+1)$  | 结果为 $n$ |
 | $< x$ 的最后一个元素的下标  | $\texttt{lowerBound}(\textit{nums},x)-1$  | 结果为 $-1$ |
 | $\le x$ 的最后一个元素的下标  | $\texttt{lowerBound}(\textit{nums},x+1)-1$  | 结果为 $-1$ |
+
+## 思考题
+
+额外输入整数 $k$，表示至多建造 $k$ 个数字广告牌（本题相当于 $k=1$）。返回所能获得的最大总收益。
+
+欢迎在评论区分享你的思路/代码。
 
 ## 专题训练
 

@@ -24,9 +24,9 @@ $$
 \sum_{i=\ell}^{r} b[i] - \ell \sum_{i=\ell}^{r} \textit{nums}[i]
 $$
 
-用两棵树状数组维护即可。也可以合并到同一棵树状数组中。
+用两棵树状数组分别维护即可。也可以合并到同一棵树状数组中。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1ou1jzgEXC/?t=31m32s)，欢迎点赞关注~
 
 ```py [sol-Python3]
 # 模板来源 https://leetcode.cn/discuss/post/3583665/
@@ -89,10 +89,10 @@ class Solution:
 ```py [sol-Python3 O(n) 初始化]
 # 模板来源 https://leetcode.cn/discuss/post/3583665/
 class FenwickTree:
-    def __init__(self, nums: list[int]):
-        n = len(nums)
+    def __init__(self, a: list[int]):
+        n = len(a)
         t = [0] * (n + 1)  # 使用下标 1 到 n
-        for i, x in enumerate(nums, 1):  # i 从 1 开始
+        for i, x in enumerate(a, 1):  # i 从 1 开始
             t[i] += x
             nxt = i + (i & -i)  # 下一个关键区间的右端点
             if nxt <= n:
@@ -318,6 +318,8 @@ func rangeWeightedSum(nums []int, queries [][]int) (ans []int64) {
 
 - 时间复杂度：$\mathcal{O}((n+q)\log n)$ 或 $\mathcal{O}(n + q\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度。$\mathcal{O}(n)$ 初始化树状数组可以做到 $\mathcal{O}(n + q\log n)$ 的时间复杂度，见 Python3 写法二。
 - 空间复杂度：$\mathcal{O}(n)$。返回值不计入。
+
+**优化**：本题 $n$ 较小，可以在外面预处理所有 $26^i$ 和 $25^i$，从而做到 $\mathcal{O}(1)$ 时间复杂度。
 
 ## 专题训练
 
