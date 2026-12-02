@@ -1,10 +1,10 @@
-本题 [视频讲解](https://www.bilibili.com/video/BV1iF41157dG) 已出炉，欢迎三连~
+本题 [视频讲解](https://www.bilibili.com/video/BV1w34y1L7yu/) 已出炉，欢迎三连~
 
 ---
 
 ## 方法一：正序
 
-注意到 $\textit{nums}$ 的元素互不相同，且执行操作总是将一个元素变成一个不在 $\textit{nums}$ 中的元素，因此每次操作之后 $\textit{nums}$ 的元素仍然互不相同。
+注意到 $\textit{nums}$ 的元素互不相同，且每次操作总是将一个在 $\textit{nums}$ 中的元素变成一个不在 $\textit{nums}$ 中的元素，因此每次操作之后 $\textit{nums}$ 的元素仍然互不相同。
 
 用哈希表存储每个元素的位置，然后遍历 $\textit{operations}$ 数组模拟即可。
 
@@ -39,11 +39,11 @@ func arrayChange(nums []int, operations [][]int) []int {
 
 ## 方法二：逆序
 
-如果没有提示中的那些限制，我们有没有更加通用的做法呢？
+如果 $\textit{nums}$ 中有重复元素呢？有没有更加通用的做法？
 
-我们可以倒着遍历 $\textit{operations}$，设 $x=\textit{operations}[i][0]$，$y=\textit{operations}[i][0]$，倒序遍历的同时用一个哈希表 $\textit{mp}$ 将 $x$ 映射到 $\textit{mp}[y]$ 上，如果 $\textit{mp}[y]$ 不存在则直接映射到 $y$ 上。
+设 $x=\textit{operations}[i][0]$，$y=\textit{operations}[i][1]$，我们可以倒着遍历 $\textit{operations}$，同时用一个哈希表 $\textit{mp}$ 将 $x$ 映射到 $\textit{mp}[y]$ 上，如果 $\textit{mp}[y]$ 不存在则直接映射到 $y$ 上。
 
-这种做法的好处在于，对于 $\textit{operations}$ 靠前的那些 $x$ 到 $y$ 的映射，我们是知道 $x$ **最终**要映射到哪个数字的。 
+例如，先把 $1$ 变成 $2$，再把 $2$ 变成 $3$，如果倒着来的话，就是 $2$ 变成 $3$，那么对于 $1$ 来说，可以直接知道**最终**是会变成 $3$ 的。
 
 ```Python [sol2-Python3]
 class Solution:
