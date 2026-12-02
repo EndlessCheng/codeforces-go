@@ -89,6 +89,8 @@ func arrayChange(nums []int, operations [][]int) []int {
 
 一般地，用哈希表 $\textit{mp}$ 记录每个数最终要变成什么数。设 $x=\textit{operations}[i][0],\ y=\textit{operations}[i][1]$。倒着遍历 $\textit{operations}$，把 $x$ 映射为 $\textit{mp}[y]$（如果 $\textit{mp}[y]$ 不存在则直接映射为 $y$），从而得到 $x$ 最终要变成的数。
 
+如果 $\textit{operations}$ 有多个相同的 $x$ 呢？我们记录的是第一个 $x$。这正是我们需要的，毕竟都把 $x$ 替换掉了，后面就没有 $x$ 了，所以记录第一个 $x$ 才是对的。
+
 [视频讲解](https://www.bilibili.com/video/BV1w34y1L7yu/) 第三题。
 
 ```py [sol-Python3]
