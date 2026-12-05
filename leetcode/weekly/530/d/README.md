@@ -319,8 +319,6 @@ func rangeWeightedSum(nums []int, queries [][]int) (ans []int64) {
 - 时间复杂度：$\mathcal{O}((n+q)\log n)$ 或 $\mathcal{O}(n + q\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度。$\mathcal{O}(n)$ 初始化树状数组可以做到 $\mathcal{O}(n + q\log n)$ 的时间复杂度，见 Python3 写法二。
 - 空间复杂度：$\mathcal{O}(n)$。返回值不计入。
 
-**优化**：本题 $n$ 较小，可以在外面预处理所有 $26^i$ 和 $25^i$，从而做到 $\mathcal{O}(1)$ 时间复杂度。
-
 ## 专题训练
 
 见下面数据结构题单的「**§8.1 树状数组**」。
