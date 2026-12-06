@@ -23,7 +23,7 @@
 
 代码实现时，用二进制表示集合，用位运算实现集合操作，具体请看 [从集合论到位运算，常见位运算技巧分类总结](https://leetcode.cn/discuss/post/3571304/cong-ji-he-lun-dao-wei-yun-suan-chang-ji-enve/)。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1PxCuzbExA/?t=10m11s)，欢迎点赞关注~
 
 ```py [sol-Python3]
 class Solution:
@@ -199,8 +199,14 @@ func longestMirrorSubsequence(nums []int) int {
 
 #### 复杂度分析
 
-- 时间复杂度：$\mathcal{O}(n^2U)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums}) - \min(\textit{nums})$。
+- 时间复杂度：$\mathcal{O}(n^2U)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums}) - \min(\textit{nums})$。注：严格来说，时间复杂度是 $\mathcal{O}(n^3U/W)$，其中 $W=32$ 或 $64$。
 - 空间复杂度：$\mathcal{O}(nU)$。
+
+## 思考题
+
+把「子序列」改成「连续子数组」，怎么做？
+
+欢迎在评论区分享你的思路/代码。
 
 ## 专题训练
 
