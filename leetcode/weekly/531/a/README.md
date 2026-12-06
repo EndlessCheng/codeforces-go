@@ -20,141 +20,98 @@
 
 对于 $a_0$ 和 $a_{n-1}$，结论是一样的，证明留给读者。
 
+所以**只需模拟两轮**：第一轮操作增减 $1$，第二轮操作增减 $k-1$。
+
 周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
 
 ```py [sol-Python3]
 class Solution:
-    def simulateArray(self, nums: list[int], k: int) -> list[int]:
+    def simulate(self, nums: list[int], k: int) -> list[int]:
         n = len(nums)
-        # 先模拟一轮
         updated = nums.copy()
         for i, x in enumerate(nums):
             if i > 0 and x > nums[i - 1]:
-                updated[i] += 1
+                updated[i] += k
             if i < n - 1 and x <= nums[i + 1]:
-                updated[i] -= 1
-        nums = updated
-        k -= 1
+                updated[i] -= k
+        return updated
 
-        ans = nums.copy()
-        if nums[0] <= nums[1]:
-            ans[0] -= k
-        for i in range(1, n - 1):
-            if nums[i - 1] < nums[i] > nums[i + 1]:
-                ans[i] += k
-            elif nums[i - 1] >= nums[i] <= nums[i + 1]:
-                ans[i] -= k
-        if nums[n - 1] > nums[n - 2]:
-            ans[n - 1] += k
-        return ans
+    def simulateArray(self, nums: list[int], k: int) -> list[int]:
+        nums = self.simulate(nums, 1)
+        nums = self.simulate(nums, k - 1)
+        return nums
 ```
 
 ```java [sol-Java]
 class Solution {
     public int[] simulateArray(int[] nums, int k) {
+        nums = simulate(nums, 1);
+        nums = simulate(nums, k - 1);
+        return nums;
+    }
+
+    private int[] simulate(int[] nums, int k) {
         int n = nums.length;
-        // 先模拟一轮
         int[] updated = nums.clone();
         for (int i = 0; i < n; i++) {
             int x = nums[i];
             if (i > 0 && x > nums[i - 1]) {
-                updated[i]++;
+                updated[i] += k;
             }
             if (i < n - 1 && x <= nums[i + 1]) {
-                updated[i]--;
+                updated[i] -= k;
             }
         }
-        nums = updated;
-        k--;
-
-        int[] ans = nums.clone();
-        if (nums[0] <= nums[1]) {
-            ans[0] -= k;
-        }
-        for (int i = 1; i < n - 1; i++) {
-            if (nums[i - 1] < nums[i] && nums[i] > nums[i + 1]) {
-                ans[i] += k;
-            } else if (nums[i - 1] >= nums[i] && nums[i] <= nums[i + 1]) {
-                ans[i] -= k;
-            }
-        }
-        if (nums[n - 1] > nums[n - 2]) {
-            ans[n - 1] += k;
-        }
-        return ans;
+        return updated;
     }
 }
 ```
 
 ```cpp [sol-C++]
 class Solution {
-public:
-    vector<int> simulateArray(vector<int>& nums, int k) {
+    vector<int> simulate(vector<int>& nums, int k) {
         int n = nums.size();
-        // 先模拟一轮
         auto updated = nums;
         for (int i = 0; i < n; i++) {
             int x = nums[i];
             if (i > 0 && x > nums[i - 1]) {
-                updated[i]++;
+                updated[i] += k;
             }
             if (i < n - 1 && x <= nums[i + 1]) {
-                updated[i]--;
+                updated[i] -= k;
             }
         }
-        nums = updated;
-        k--;
+        return updated;
+    }
 
-        auto ans = nums;
-        if (nums[0] <= nums[1]) {
-            ans[0] -= k;
-        }
-        for (int i = 1; i < n - 1; i++) {
-            if (nums[i - 1] < nums[i] && nums[i] > nums[i + 1]) {
-                ans[i] += k;
-            } else if (nums[i - 1] >= nums[i] && nums[i] <= nums[i + 1]) {
-                ans[i] -= k;
-            }
-        }
-        if (nums[n - 1] > nums[n - 2]) {
-            ans[n - 1] += k;
-        }
-        return ans;
+public:
+    vector<int> simulateArray(vector<int>& nums, int k) {
+        nums = simulate(nums, 1);
+        nums = simulate(nums, k - 1);
+        return nums;
     }
 };
 ```
 
 ```go [sol-Go]
-func simulateArray(nums []int, k int) []int {
+func simulate(nums []int, k int) []int {
 	n := len(nums)
-	// 先模拟一轮
 	updated := slices.Clone(nums)
 	for i, x := range nums {
 		if i > 0 && x > nums[i-1] {
-			updated[i]++
+			updated[i] += k
 		}
 		if i < n-1 && x <= nums[i+1] {
-			updated[i]--
+			updated[i] -= k
 		}
 	}
-	nums = updated
-	k--
+	return updated
+}
 
-	ans := slices.Clone(nums)
-	if nums[0] <= nums[1] {
-		ans[0] -= k
-	}
-	for i := 1; i < n-1; i++ {
-		if nums[i-1] < nums[i] && nums[i] > nums[i+1] {
-			ans[i] += k
-		} else if nums[i-1] >= nums[i] && nums[i] <= nums[i+1] {
-			ans[i] -= k
-		}
-	}
-	if nums[n-1] > nums[n-2] {
-		ans[n-1] += k
-	}
-	return ans
+func simulateArray(nums []int, k int) []int {
+	nums = simulate(nums, 1)
+	nums = simulate(nums, k-1)
+	return nums
 }
 ```
 
