@@ -2,8 +2,6 @@
 
 按题意模拟即可。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
-
 ```py [sol-Python3]
 class Solution:
     def candyDistribution(self, numAdults: int, numChildren: int) -> int:
@@ -71,7 +69,7 @@ func candyDistribution(numAdults, numChildren int) (ans int) {
 - 时间复杂度：$\mathcal{O}(\textit{numChildren})$。
 - 空间复杂度：$\mathcal{O}(1)$。
 
-## 方法二：数学公式
+## 方法二：数学公式（一）
 
 整个流程可以分为三个阶段：
 
@@ -139,6 +137,80 @@ func candyDistribution(numAdults, numChildren int) int {
 	}
 
 	return (numAdults/4 + 1 + numChildren/12) * 5
+}
+```
+
+#### 复杂度分析
+
+- 时间复杂度：$\mathcal{O}(1)$。
+- 空间复杂度：$\mathcal{O}(1)$。
+
+## 方法三：数学公式（二）
+
+设 Bob 收到糖果时，一共发了 $k$ 袋糖果（$12k$ 颗糖果）。
+
+其中 $4k$ 颗给成人，但这不能超过 $\textit{numAdults}$，所以成人一共得到
+
+$$
+\min(4k, \textit{numAdults})
+$$
+
+颗糖果。
+
+所以儿童最多得到
+
+$$
+12k - \min(4k, \textit{numAdults}) = \max(8k,12k-\textit{numAdults})
+$$
+
+颗糖果。
+
+Bob 要想得到糖果，需要满足
+
+$$
+\max(8k,12k-\textit{numAdults}) > \textit{numChildren}
+$$
+
+也就是 $8k > \textit{numChildren}$ 和 $12k-\textit{numAdults} > \textit{numChildren}$ 至少有一个成立。
+
+最小的满足要求的 $k$ 为
+
+$$
+k = \min\left(\left\lfloor\dfrac{\textit{numChildren}}{8}\right\rfloor, \left\lfloor\dfrac{\textit{numChildren} + \textit{numAdults}}{12}\right\rfloor   \right) + 1
+$$
+
+答案为
+
+$$
+5(k-1)
+$$
+
+```py [sol-Python3]
+class Solution:
+    def candyDistribution(self, numAdults: int, numChildren: int) -> int:
+        return min(numChildren // 8, (numChildren + numAdults) // 12) * 5
+```
+
+```java [sol-Java]
+class Solution {
+    public int candyDistribution(int numAdults, int numChildren) {
+        return Math.min(numChildren / 8, (numChildren + numAdults) / 12) * 5;
+    }
+}
+```
+
+```cpp [sol-C++]
+class Solution {
+public:
+    int candyDistribution(int numAdults, int numChildren) {
+        return min(numChildren / 8, (numChildren + numAdults) / 12) * 5;
+    }
+};
+```
+
+```go [sol-Go]
+func candyDistribution(numAdults, numChildren int) int {
+	return min(numChildren/8, (numChildren+numAdults)/12) * 5
 }
 ```
 

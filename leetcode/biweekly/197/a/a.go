@@ -13,7 +13,7 @@ func candyDistribution1(numAdults, numChildren int) (ans int) {
 	}
 }
 
-func candyDistribution(numAdults, numChildren int) int {
+func candyDistribution2(numAdults, numChildren int) int {
 	if numAdults/4 > numChildren/8 {
 		return numChildren / 8 * 5
 	}
@@ -24,4 +24,8 @@ func candyDistribution(numAdults, numChildren int) int {
 	}
 
 	return (numAdults/4 + 1 + numChildren/12) * 5
+}
+
+func candyDistribution(numAdults, numChildren int) int {
+	return min(numChildren/8, (numChildren+numAdults)/12) * 5
 }
