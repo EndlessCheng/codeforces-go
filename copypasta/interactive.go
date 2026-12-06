@@ -6,6 +6,7 @@ package copypasta
 
 ## 基础
 
+https://codeforces.com/problemset/problem/2280/B 1000
 https://codeforces.com/problemset/problem/1167/B 1400
 参考代码：https://codeforces.com/contest/1167/submission/283370006
 
