@@ -18,8 +18,10 @@ func minimumTime1(d, r []int) int64 {
 	return int64(ans)
 }
 
+//
+
 func f(d, r int) int {
-	return (d-1)/(r-1) + 1
+	return d + (d-1)/(r-1)
 }
 
 func minimumTime(d, r []int) int64 {
