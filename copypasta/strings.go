@@ -22,6 +22,12 @@ https://atcoder.jp/contests/abc381/tasks/abc381_c split
 LCP 性质及其证明
 https://leetcode.cn/problems/longest-common-prefix-of-k-strings-after-removal/solutions/3613732/pai-xu-lcp-xing-zhi-jian-ji-xie-fa-pytho-6p8e/
 
+Fine-Wilf 定理
+https://en.wikipedia.org/wiki/Fine_and_Wilf%27s_theorem
+字符串无穷幂比较的简单应用
+https://www.luogu.com.cn/article/vky4blgo
+https://leetcode.cn/problems/repeated-string-match-ii/solutions/4054618/bao-li-pythonjavacgo-by-endlesscheng-efnn/ 方法二
+
 todo NOI 一轮复习 II：字符串 https://www.luogu.com.cn/blog/ix-35/noi-yi-lun-fu-xi-ii-zi-fu-chuan
 金策 字符串算法选讲 https://www.bilibili.com/video/BV11K4y1p7a5 https://www.bilibili.com/video/BV19541177KU
     PDF 见 https://github.com/EndlessCheng/cp-pdf
@@ -461,14 +467,19 @@ func _() {
 		return
 	}
 	// zSearch 中的技巧还可以用来比较 text 的任意后缀 text[i:] 与 pattern 的大小（字典序）
-	// res[i] 等同于 strings.Compare(text[i:], pattern)
+	// res[i] = strings.Compare(text[i:], pattern)
 	// https://codeforces.com/contest/1051/problem/E 2600
 	zCompare := func(text, pattern string) []int {
 		z := calcZ(pattern + "#" + text)
+
+		// 返回 strings.Compare(text[i:], pattern)
 		compare := func(i int) int {
 			lcp := z[len(pattern)+1+i]
-			if lcp == len(pattern) { // 相等
-				return 0
+			if lcp == len(pattern) {
+				if i+lcp == len(text) { // text[i:] = pattern
+					return 0
+				}
+				return 1 // text[i:] 比 pattern 长
 			}
 			// 比较 LCP 的下一个字母
 			if text[i+lcp] < pattern[lcp] {
@@ -476,6 +487,7 @@ func _() {
 			}
 			return 1
 		}
+
 		res := make([]int, len(text))
 		for i := range res {
 			res[i] = compare(i)
