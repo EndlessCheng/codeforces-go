@@ -1,34 +1,36 @@
 package main
 
-func numTilePossibilities(tiles string) int {
-	calcP := func(n, k int) int {
-		res := 1
-		for i := n; i > n-k; i-- {
-			res *= i
-		}
-		return res
-	}
+const mx = 8
+var c [mx][mx]int
 
-	cnt := [26]int{}
-	for _, c := range tiles {
-		cnt[c-'A']++
-	}
-	ans := 0
-	for _, c := range cnt {
-		if c > 0 {
-			ans++
+func init() {
+	for i := 0; i < mx; i++ {
+		c[i][0], c[i][i] = 1, 1
+		for j := 1; j < i; j++ {
+			c[i][j] = c[i-1][j-1] + c[i-1][j] // 预处理组合数
 		}
 	}
-	n := len(tiles)
-	for i := 2; i <= n; i++ {
-		// A(n,i)/(PI(A(c,c)))
-		res := calcP(n, i)
-		for _, c := range cnt {
-			if c > 1 {
-				res /= calcP(c, c)
+}
+
+func numTilePossibilities(tiles string) (ans int) {
+	counts := map[rune]int{}
+	for _, ch := range tiles {
+		counts[ch]++ // 统计每个字母的出现次数
+	}
+	f := make([]int, len(tiles)+1)
+	f[0] = 1 // 构造空序列的方案数
+	n := 0
+	for _, cnt := range counts { // 枚举第 i 种字母
+		n += cnt // 常数优化：相比从 tiles.length() 开始要更快
+		for j := n; j > 0; j-- { // 枚举序列长度 j
+			// 枚举第 i 种字母选了 k 个，注意 k=0 时的方案数已经在 f[j] 中了
+			for k := 1; k <= j && k <= cnt; k++ {
+				f[j] += f[j-k] * c[j][k]
 			}
 		}
-		ans += res
 	}
-	return ans
+	for _, x := range f[1:] {
+		ans += x
+	}
+	return
 }
