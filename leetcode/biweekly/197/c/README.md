@@ -15,7 +15,7 @@
 
 [本题视频讲解](https://www.bilibili.com/video/BV1PxCuzbExA/)，欢迎点赞关注~
 
-## 优化前
+## 优化前：排序
 
 ```py [sol-Python3]
 class Solution:
@@ -141,7 +141,7 @@ func rearrangeArray(nums []int, k int64) []int {
 - 时间复杂度：$\mathcal{O}(n\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度。瓶颈在排序上。
 - 空间复杂度：$\mathcal{O}(1)$。忽略排序的栈开销。
 
-## 优化
+## 优化：至多交换四次
 
 回顾上面的构造过程，参与交换的只有 $\textit{nums}$ 的最小值与 $\textit{nums}$ 的最大值。
 
@@ -281,6 +281,172 @@ func rearrangeArray(nums []int, k int64) []int {
 				nums[i], nums[0] = nums[0], nums[i]
 			}
 			nums[i], nums[n-1] = nums[n-1], nums[i]
+		}
+		break
+	}
+	return nums
+}
+```
+
+#### 复杂度分析
+
+- 时间复杂度：$\mathcal{O}(n)$，其中 $n$ 是 $\textit{nums}$ 的长度。
+- 空间复杂度：$\mathcal{O}(1)$。
+
+## 优化：至多交换两次
+
+设 $\textit{nums}$ 的前缀 $[0,i]$ 的元素和为 $s$。
+
+如果 $s = k$：
+
+- 如果 $i=n-1$，无解。
+- 如果 $\textit{nums}[i] < \textit{nums}[i+1]$，那么交换这两个数可以让 $s > k$。由于前缀 $[0,i-1]$ 的元素和小于 $k$，且前缀和严格递增，所以交换后，不存在等于 $k$ 的前缀和。
+- 如果 $\textit{nums}[i] > \textit{nums}[i+1]$，那么交换这两个数可以让 $s < k$ 且前缀 $[0,i+1]$ 的元素和大于 $k$。由于前缀和严格递增，所以交换后，不存在等于 $k$ 的前缀和。
+- 如果 $\textit{nums}[i] = \textit{nums}[i+1]$：
+    - 如果存在 $j$ 满足 $j < i$ 且 $\textit{nums}[j]\ne \textit{nums}[i]$，那么交换 $\textit{nums}[j]$ 和 $\textit{nums}[i]$ 后，$\textit{nums}[i] \ne \textit{nums}[i+1]$，变成上面两种情况之一。
+    - 如果存在 $j$ 满足 $j > i+1$ 且 $\textit{nums}[j]\ne \textit{nums}[i+1]$，那么交换 $\textit{nums}[j]$ 和 $\textit{nums}[i+1]$ 后，$\textit{nums}[i] \ne \textit{nums}[i+1]$，变成上面两种情况之一。
+    - 否则，$\textit{nums}$ 所有元素都相等，无解。
+
+```py [sol-Python3]
+class Solution:
+    def rearrangeArray(self, nums: list[int], k: int) -> list[int] | None:
+        n = len(nums)
+        s = 0
+        for i, x in enumerate(nums):
+            s += x
+            if s < k:
+                continue
+            if s == k:
+                if i == n - 1:
+                    return []
+                if x == nums[i + 1]:
+                    for j, y in enumerate(nums):
+                        if y != x:
+                            p = i if j < i else i + 1
+                            nums[j], nums[p] = nums[p], nums[j]
+                            # 交换后，nums[i] != nums[i+1]
+                            break
+                    else:  # 所有元素都相等
+                        return []
+                nums[i], nums[i + 1] = nums[i + 1], nums[i]
+            break
+        return nums
+```
+
+```java [sol-Java]
+class Solution {
+    public int[] rearrangeArray(int[] nums, long k) {
+        int n = nums.length;
+        long s = 0;
+        for (int i = 0; i < n; i++) {
+            int x = nums[i];
+            s += x;
+            if (s < k) {
+                continue;
+            }
+            if (s == k) {
+                if (i == n - 1) {
+                    return new int[0];
+                }
+                if (x == nums[i + 1]) {
+                    boolean allSame = true;
+                    for (int j = 0; j < n; j++) {
+                        if (nums[j] != x) {
+                            int p = j < i ? i : i + 1;
+                            swap(nums, j, p); // 交换后，nums[i] != nums[i+1]
+                            allSame = false;
+                            break;
+                        }
+                    }
+                    if (allSame) {
+                        return new int[0];
+                    }
+                }
+                swap(nums, i, i + 1);
+            }
+            break;
+        }
+        return nums;
+    }
+
+    private void swap(int[] nums, int i, int j) {
+        int tmp = nums[i];
+        nums[i] = nums[j];
+        nums[j] = tmp;
+    }
+}
+```
+
+```cpp [sol-C++]
+class Solution {
+public:
+    vector<int> rearrangeArray(vector<int>& nums, long long k) {
+        int n = nums.size();
+        long long s = 0;
+        for (int i = 0; i < n; i++) {
+            int x = nums[i];
+            s += x;
+            if (s < k) {
+                continue;
+            }
+            if (s == k) {
+                if (i == n - 1) {
+                    return {};
+                }
+                if (x == nums[i + 1]) {
+                    bool all_same = true;
+                    for (int j = 0; j < n; j++) {
+                        if (nums[j] != x) {
+                            int p = j < i ? i : i + 1;
+                            swap(nums[j], nums[p]); // 交换后，nums[i] != nums[i+1]
+                            all_same = false;
+                            break;
+                        }
+                    }
+                    if (all_same) {
+                        return {};
+                    }
+                }
+                swap(nums[i], nums[i + 1]);
+            }
+            break;
+        }
+        return nums;
+    }
+};
+```
+
+```go [sol-Go]
+func rearrangeArray(nums []int, k int64) []int {
+	n := len(nums)
+	s := int64(0)
+	for i, x := range nums {
+		s += int64(x)
+		if s < k {
+			continue
+		}
+		if s == k {
+			if i == n-1 {
+				return nil
+			}
+			if x == nums[i+1] {
+				allSame := true
+				for j, y := range nums {
+					if y != x {
+						p := i
+						if j > i {
+							p++
+						}
+						nums[j], nums[p] = nums[p], nums[j] // 交换后，nums[i] != nums[i+1]
+						allSame = false
+						break
+					}
+				}
+				if allSame {
+					return nil
+				}
+			}
+			nums[i], nums[i+1] = nums[i+1], nums[i]
 		}
 		break
 	}

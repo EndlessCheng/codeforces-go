@@ -29,7 +29,7 @@ func rearrangeArray1(nums []int, k int64) []int {
 	return nums
 }
 
-func rearrangeArray(nums []int, k int64) []int {
+func rearrangeArray2(nums []int, k int64) []int {
 	n := len(nums)
 	minI := slices.Index(nums, slices.Min(nums))
 	nums[minI], nums[0] = nums[0], nums[minI] // 最小值换到最左边
@@ -52,6 +52,42 @@ func rearrangeArray(nums []int, k int64) []int {
 				nums[i], nums[0] = nums[0], nums[i]
 			}
 			nums[i], nums[n-1] = nums[n-1], nums[i]
+		}
+		break
+	}
+	return nums
+}
+
+func rearrangeArray(nums []int, k int64) []int {
+	n := len(nums)
+	s := int64(0)
+	for i, x := range nums {
+		s += int64(x)
+		if s < k {
+			continue
+		}
+		if s == k {
+			if i == n-1 {
+				return nil
+			}
+			if x == nums[i+1] {
+				allSame := true
+				for j, y := range nums {
+					if y != x {
+						p := i
+						if j > i {
+							p++
+						}
+						nums[j], nums[p] = nums[p], nums[j] // 交换后，nums[i] != nums[i+1]
+						allSame = false
+						break
+					}
+				}
+				if allSame {
+					return nil
+				}
+			}
+			nums[i], nums[i+1] = nums[i+1], nums[i]
 		}
 		break
 	}
