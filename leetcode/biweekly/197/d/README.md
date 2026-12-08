@@ -64,7 +64,7 @@ class Solution:
 class Solution {
     public int longestMirrorSubsequence(int[] nums) {
         int n = nums.length;
-        Map<Integer, Integer>[] suf = new Map[n + 1];
+        Map<Integer, Integer>[] suf = new Map[n + 1]; // 半长度不超过 25，value 用 int 类型即可
         suf[n] = Map.of(0, 1);
         for (int i = n - 1; i > 0; i--) {
             int x = nums[i];
@@ -116,7 +116,7 @@ class Solution {
 public:
     int longestMirrorSubsequence(vector<int>& nums) {
         int n = nums.size();
-        vector<unordered_map<int, int>> suf(n + 1);
+        vector<unordered_map<int, int>> suf(n + 1); // 半长度不超过 25，value 用 int 类型即可
         suf[n] = {{0, 1}};
         for (int i = n - 1; i > 0; i--) {
             int x = nums[i];
