@@ -6,48 +6,41 @@ import (
 	"os"
 )
 
-// github.com/EndlessCheng/codeforces-go
-func CF1146C() {
+// https://github.com/EndlessCheng
+func cf1146C() {
 	out := bufio.NewWriter(os.Stdout)
-	var qs [10][2][]int
-	var f func(d, tp, l, r int)
-	f = func(d, tp, l, r int) {
-		if d == 10 {
-			return
+	var T, n int
+	q := func(v, l, r int) (d int) {
+		sz := r - l + 1
+		if l == 1 {
+			sz--
 		}
-		for i := l; i < r; i++ {
-			qs[d][tp] = append(qs[d][tp], i)
+		Fprint(out, 1, sz, v)
+		for i := l; i <= r; i++ {
+			if i != v {
+				Fprint(out, " ", i)
+			}
 		}
-		f(d+1, 0, l, (l+r)/2)
-		f(d+1, 1, (l+r)/2, r)
+		Fprintln(out)
+		out.Flush()
+		Scan(&d)
+		return
 	}
-	var t, n int
-	for Scan(&t); t > 0; t-- {
-		qs = [10][2][]int{}
+	for Scan(&T); T > 0; T-- {
 		Scan(&n)
-		f(0, 0, 1, 1+n/2)
-		f(0, 1, 1+n/2, n+1)
-		ans := 0
-		for _, q := range qs {
-			if len(q[0]) == 0 || len(q[1]) == 0 {
-				break
-			}
-			Fprint(out, len(q[0]), len(q[1]))
-			for _, a := range q {
-				for _, v := range a {
-					Fprint(out, " ", v)
-				}
-			}
-			Fprintln(out)
-			out.Flush()
-			Scan(&n)
-			if n > ans {
-				ans = n
+		d := q(1, 2, n)
+		l, r := 1, n
+		for l+1 < r {
+			m := (l + r) / 2
+			if q(1, 2, m) == d {
+				r = m
+			} else {
+				l = m
 			}
 		}
-		Fprintln(out, -1, ans)
+		Fprintln(out, -1, q(r, 1, n))
 		out.Flush()
 	}
 }
 
-//func main() { CF1146C() }
+//func main() { cf1146C() }
