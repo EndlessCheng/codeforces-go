@@ -48,8 +48,7 @@ public:
 
         for (auto& op : operations) {
             int old = op[0], new_ = op[1];
-            int i = pos[old];
-            pos.erase(old);
+            int i = pos.extract(old).mapped(); // 删除 old，同时获取 pos[old]
             nums[i] = new_; // 替换
             pos[new_] = i;
         }
@@ -83,11 +82,11 @@ func arrayChange(nums []int, operations [][]int) []int {
 
 ## 方法二：倒序遍历
 
-如果 $\textit{nums}$ 有重复元素呢？有没有更通用的做法？
-
 例如，先把 $1$ 变成 $2$，再把 $2$ 变成 $3$。倒着看，就是 $2$ 变成 $3$；对于 $1$，可以通过 $2$ 要变成的数，直接知道 $1$ **最终**要变成 $3$。
 
 一般地，用哈希表 $\textit{mp}$ 记录每个数最终要变成什么数。设 $x=\textit{operations}[i][0],\ y=\textit{operations}[i][1]$。倒着遍历 $\textit{operations}$，把 $x$ 映射为 $\textit{mp}[y]$（如果 $\textit{mp}[y]$ 不存在则直接映射为 $y$），从而得到 $x$ 最终要变成的数。
+
+> 这个做法可以解决 $\textit{nums}$ 有重复元素的情况。
 
 [视频讲解](https://www.bilibili.com/video/BV1w34y1L7yu/) 第三题。
 
