@@ -180,7 +180,7 @@ func newFenwickTreeK(sorted []int) fenwickK {
 func (f *fenwickK) update(i, num, val int) {
 	for ; i < len(f.t); i += i & -i {
 		f.t[i].cnt += num
-		f.t[i].sum += val
+		f.t[i].sum += num * val
 	}
 }
 
