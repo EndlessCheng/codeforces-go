@@ -212,7 +212,7 @@ func floorRootN(x, n int) int {
 	}
 	res := int(math.Pow(float64(x), 1/float64(n)))
 	// 误差修正
-	if pow(res, n) > x {
+	if pow(res, n) > x { // 注：这里的 pow 不是取模版本的
 		res--
 	} else if pow(res+1, n) <= x {
 		res++
