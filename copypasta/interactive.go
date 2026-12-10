@@ -24,6 +24,7 @@ https://codeforces.com/problemset/problem/1486/C2 1900 数组
 https://codeforces.com/problemset/problem/1697/D 1900
 https://codeforces.com/problemset/problem/1103/B 2000 倍增 + 二分
 https://codeforces.com/problemset/problem/1624/F 2000 动态二分
+https://codeforces.com/problemset/problem/2219/B2 2000 奇偶性
 https://codeforces.com/problemset/problem/1363/D 2100
 https://codeforces.com/problemset/problem/713/B 2200 分类讨论
 https://codeforces.com/problemset/problem/1520/F2 2200
@@ -35,6 +36,7 @@ https://codeforces.com/problemset/problem/1838/F 3000
 https://codeforces.com/problemset/problem/1556/D 1800
 https://codeforces.com/problemset/problem/1780/D 1800
 https://codeforces.com/problemset/problem/1207/E 1900 脑筋急转弯
+https://codeforces.com/problemset/problem/2077/B 1900
 https://codeforces.com/problemset/problem/1088/D 2000
 https://codeforces.com/problemset/problem/1451/E2 2300
 https://codeforces.com/problemset/problem/1534/E 2300
@@ -76,6 +78,7 @@ https://codeforces.com/problemset/problem/1839/E 2400
 ## 树
 
 https://codeforces.com/problemset/problem/2001/C 1500 二分
+https://codeforces.com/problemset/problem/2258/C 1600 直径
 https://codeforces.com/problemset/problem/1146/C 1700 二分 直径
 https://codeforces.com/problemset/problem/1534/D 1800 奇偶
 https://codeforces.com/problemset/problem/1044/B 1900
