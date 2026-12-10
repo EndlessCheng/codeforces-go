@@ -24,7 +24,7 @@ func cf2219B2() {
 				return (k-uni)%2 > 0
 			})
 			p[2-i] = j + 1
-			last = j
+			last = j - 1
 		}
 		Println("!", p[2], p[1], p[0])
 	}
