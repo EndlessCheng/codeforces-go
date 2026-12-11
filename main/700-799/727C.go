@@ -3,14 +3,14 @@ package main
 import . "fmt"
 
 // github.com/EndlessCheng/codeforces-go
-func Sol727C() {
+func cf727C() {
 	var n int
 	Scan(&n)
 	a := make([]int, n)
 	Println("? 2 3")
 	Scan(&a[0])
 	for i := 1; i < n; i++ {
-		Println(Sprintf("? 1 %d", i+1))
+		Println("? 1", i+1)
 		Scan(&a[i])
 	}
 	a[0] = (a[1] + a[2] - a[0]) / 2
@@ -20,6 +20,4 @@ func Sol727C() {
 	}
 }
 
-//func main() {
-//	Sol727C(os.Stdin, os.Stdout)
-//}
+//func main() { cf727C() }
