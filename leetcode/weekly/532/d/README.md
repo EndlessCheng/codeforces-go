@@ -24,7 +24,7 @@
 
 定义 $\textit{suf}[i]$ 表示后缀 $s[i,n-1]$ 的不同字母集合。这可以在从右到左遍历 $s$ 的过程中求出。
 
-从集合 $\textit{pre}[i]$ 和 $\textit{suf}[i+1]$ 中选出在 $\textit{queries}[j]$ 范围内的字母，即可求出 $p_i$ 和 $q_{i+1}$。
+统计集合 $\textit{pre}[i]$ 和 $\textit{suf}[i+1]$ 的在 $\textit{queries}[j]$ 范围内的字母个数，即为 $p_i$ 和 $q_{i+1}$。
 
 如果二分求出的 $i$ 满足 $p_i > q_{i+1}$（例如题目的示例 1），那么答案为 $-1$。
 
@@ -39,7 +39,7 @@
 
 > 对于开区间写法，简单来说 `check(mid) == true` 成立时更新的是谁，最后就返回谁。相比其他二分写法，开区间写法不需要思考加一减一等细节，更简单。推荐使用开区间写二分。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1LMC1z2Eiu/?t=20m1s)，欢迎点赞关注~
 
 ## 优化前
 

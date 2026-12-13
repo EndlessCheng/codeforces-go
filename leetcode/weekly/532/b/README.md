@@ -1,3 +1,5 @@
+如果把 $\textit{nums}[i]$ 替换成 $\textit{nums}[i]$ 的数位和，则本题类似 [1512. 好数对的数目](https://leetcode.cn/problems/number-of-good-pairs/)，只是多了一个 $j-i\ge d$ 的要求。
+
 枚举 $j$，设 $\textit{nums}[j]$ 的数位和为 $s$，问题变成：
 
 - 有多少个下标 $i$ 满足 $0\le i\le j-d$ 且 $\textit{nums}[i]$ 的数位和是 $s$。
@@ -8,7 +10,7 @@
 
 具体地，遍历到 $\textit{nums}[j]$ 时，把 $\textit{nums}[j-d]$ 的数位和添加到 $\textit{cnt}$ 中。然后查询 $\textit{nums}[j]$ 的数位和在 $\textit{cnt}$ 中的出现次数，加到答案中。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1LMC1z2Eiu/)，欢迎点赞关注~
 
 ```py [sol-Python3]
 class Solution:
