@@ -31,7 +31,8 @@ class Solution:
 ```java [sol-Java]
 class Solution {
     public long countPairs(int[] nums, int d) {
-        Map<Integer, Integer> cnt = new HashMap<>(); // 改成数组更快
+        // Map<Integer, Integer> cnt = new HashMap<>(); // 改成数组更快
+        int[] cnt = new int[82];
         long ans = 0;
         for (int j = 0; j < nums.length; j++) {
             int s = 0;
@@ -39,9 +40,9 @@ class Solution {
                 s += x % 10;
             }
             if (j >= d) {
-                cnt.merge(nums[j - d], 1, Integer::sum); // cnt[nums[j - d]]++
+                cnt[nums[j - d]]++;
                 // 此时 cnt 包含 [0, j-d] 中的所有数位和
-                ans += cnt.getOrDefault(s, 0);
+                ans += cnt[s];
             }
             nums[j] = s; // 保存数位和，避免重复计算
         }
@@ -54,7 +55,8 @@ class Solution {
 class Solution {
 public:
     long long countPairs(vector<int>& nums, int d) {
-        unordered_map<int, int> cnt; // 改成数组更快
+        // unordered_map<int, int> cnt; // 改成数组更快
+        int cnt[82]{}; // 数位和最多 9 个 9
         long long ans = 0;
         for (int j = 0; j < nums.size(); j++) {
             int s = 0;
@@ -75,7 +77,8 @@ public:
 
 ```go [sol-Go]
 func countPairs(nums []int, d int) (ans int64) {
-	cnt := map[int]int{} // 改成数组更快
+	// cnt := map[int]int{} // 改成数组更快
+	cnt := [82]int{} // 数位和最多 9 个 9
 	for j, x := range nums {
 		s := 0
 		for ; x > 0; x /= 10 {

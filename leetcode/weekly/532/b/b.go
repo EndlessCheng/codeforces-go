@@ -2,7 +2,8 @@ package main
 
 // https://space.bilibili.com/206214
 func countPairs(nums []int, d int) (ans int64) {
-	cnt := map[int]int{}
+	// cnt := map[int]int{} // 数组更快
+	cnt := [82]int{} // 数位和最多 9 个 9
 	for j, x := range nums {
 		s := 0
 		for ; x > 0; x /= 10 {
