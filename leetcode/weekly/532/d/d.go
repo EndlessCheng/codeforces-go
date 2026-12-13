@@ -21,16 +21,20 @@ func balancedSplits(s string, queries []string) []int {
 	}
 
 	ans := make([]int, len(queries))
+	memo := [26][26]int{}
 	for k, q := range queries {
-		l, r := q[0]-'a', q[1]-'a'+1
-		mask := (1<<r - 1) >> l << l // 由 [l, r) 中的字母组成的集合
-		i := sort.Search(n-1, func(i int) bool {
-			return bits.OnesCount(uint(pre[i]&mask)) >= bits.OnesCount(uint(suf[i+1]&mask))
-		})
-		if bits.OnesCount(uint(pre[i]&mask)) > bits.OnesCount(uint(suf[i+1]&mask)) {
-			i = -1
+		l, r := q[0]-'a', q[1]-'a'
+		if memo[l][r] == 0 {
+			mask := (1<<(r+1) - 1) >> l << l // 由 [l, r] 中的字母组成的集合
+			i := sort.Search(n-1, func(i int) bool {
+				return bits.OnesCount(uint(pre[i]&mask)) >= bits.OnesCount(uint(suf[i+1]&mask))
+			})
+			if bits.OnesCount(uint(pre[i]&mask)) > bits.OnesCount(uint(suf[i+1]&mask)) {
+				i = -1
+			}
+			memo[l][r] = i + 2 // 保证我们保存的是正数
 		}
-		ans[k] = i
+		ans[k] = memo[l][r] - 2
 	}
 	return ans
 }

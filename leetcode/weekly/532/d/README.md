@@ -24,13 +24,13 @@
 
 定义 $\textit{suf}[i]$ 表示后缀 $s[i,n-1]$ 的不同字母集合。这可以在从右到左遍历 $s$ 的过程中求出。
 
-从集合 $\textit{pre}[i]$ 和 $\textit{suf}[i+1]$ 中选出在 $\textit{queries}[j]$ 中的字母，即可求出 $p_i$ 和 $q_{i+1}$。
+从集合 $\textit{pre}[i]$ 和 $\textit{suf}[i+1]$ 中选出在 $\textit{queries}[j]$ 范围内的字母，即可求出 $p_i$ 和 $q_{i+1}$。
 
 如果二分求出的 $i$ 满足 $p_i > q_{i+1}$（例如题目的示例 1），那么答案为 $-1$。
 
 代码实现时，用二进制表示集合，用位运算实现集合操作，具体请看 [从集合论到位运算，常见位运算技巧分类总结](https://leetcode.cn/discuss/post/3571304/cong-ji-he-lun-dao-wei-yun-suan-chang-ji-enve/)。
 
-### 细节
+## 细节
 
 下面代码采用开区间二分。使用闭区间或者半闭半开区间也是可以的，喜欢哪种写法就用哪种。
 
@@ -39,9 +39,9 @@
 
 > 对于开区间写法，简单来说 `check(mid) == true` 成立时更新的是谁，最后就返回谁。相比其他二分写法，开区间写法不需要思考加一减一等细节，更简单。推荐使用开区间写二分。
 
-**优化**：由于小写字母只有 $26$ 种，所以只有 $\dfrac{26\times 27}{2} = 351$ 种不同的询问，可以用记忆化的方式避免重复运算。
-
 周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+
+## 优化前
 
 ```py [sol-Python3]
 class Solution:
@@ -59,7 +59,6 @@ class Solution:
         for i in range(n - 1, -1, -1):
             suf[i] = suf[i + 1] | 1 << s[i]
 
-        @cache  # 保存返回值，下次遇到相同的询问可以直接返回
         def calc(q: str) -> int:
             l = ord(q[0]) - ord_a
             r = ord(q[1]) - ord_a + 1
@@ -197,6 +196,178 @@ func balancedSplits(s string, queries []string) []int {
 
 - 时间复杂度：$\mathcal{O}(n + q\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$q$ 是 $\textit{queries}$ 的长度。
 - 空间复杂度：$\mathcal{O}(n)$。返回值不计入。
+
+## 优化
+
+由于小写字母只有 $26$ 种，所以只有 $\dfrac{26\times 27}{2} = 351$ 种不同的询问，可以用记忆化的方式避免重复运算。
+
+```py [sol-Python3]
+class Solution:
+    def balancedSplits(self, s: str, queries: list[str]) -> list[int]:
+        ord_a = ord('a')
+        s = [ord(ch) - ord_a for ch in s]
+        n = len(s)
+        pre = [0] * n
+        pre[0] = 1 << s[0]
+        for i in range(1, n):
+            # 把集合 pre[i-1] 与集合 {s[i]} 合并，得到集合 pre[i]
+            pre[i] = pre[i - 1] | 1 << s[i]
+
+        suf = [0] * (n + 1)
+        for i in range(n - 1, -1, -1):
+            suf[i] = suf[i + 1] | 1 << s[i]
+
+        @cache  # 保存返回值，下次遇到相同的询问可以直接返回
+        def calc(q: str) -> int:
+            l = ord(q[0]) - ord_a
+            r = ord(q[1]) - ord_a + 1
+            mask = ((1 << r) - 1) >> l << l  # 由 [l, r) 中的字母组成的集合
+            i = bisect_left(range(n - 1), True, key=lambda i: 
+                (pre[i] & mask).bit_count() >= (suf[i + 1] & mask).bit_count())
+            if (pre[i] & mask).bit_count() > (suf[i + 1] & mask).bit_count():
+                return -1
+            return i
+
+        return list(map(calc, queries))
+```
+
+```java [sol-Java]
+class Solution {
+    public int[] balancedSplits(String S, String[] queries) {
+        char[] s = S.toCharArray();
+        int n = s.length;
+        int[] pre = new int[n];
+        pre[0] = 1 << (s[0] - 'a');
+        for (int i = 1; i < n; i++) {
+            // 把集合 pre[i-1] 与集合 {s[i]-'a'} 合并，得到集合 pre[i]
+            pre[i] = pre[i - 1] | 1 << (s[i] - 'a');
+        }
+
+        int[] suf = new int[n + 1];
+        for (int i = n - 1; i >= 0; i--) {
+            suf[i] = suf[i + 1] | 1 << (s[i] - 'a');
+        }
+
+        int[] ans = new int[queries.length];
+        int[][] memo = new int[26][26];
+        for (int k = 0; k < queries.length; k++) {
+            int l = queries[k].charAt(0) - 'a';
+            int r = queries[k].charAt(1) - 'a';
+
+            if (memo[l][r] == 0) {
+                int mask = ((1 << (r + 1)) - 1) >> l << l; // 由 [l, r] 中的字母组成的集合
+                int left = -1;
+                int right = n - 1;
+                while (left + 1 < right) {
+                    int mid = (left + right) >>> 1;
+                    if (Integer.bitCount(pre[mid] & mask) >= Integer.bitCount(suf[mid + 1] & mask)) {
+                        right = mid;
+                    } else {
+                        left = mid;
+                    }
+                }
+                int i = right;
+                if (Integer.bitCount(pre[i] & mask) > Integer.bitCount(suf[i + 1] & mask)) {
+                    i = -1;
+                }
+                memo[l][r] = i + 2; // 保证我们保存的是正数
+            }
+
+            ans[k] = memo[l][r] - 2;
+        }
+        return ans;
+    }
+}
+```
+
+```cpp [sol-C++]
+class Solution {
+public:
+    vector<int> balancedSplits(string s, vector<string>& queries) {
+        int n = s.size();
+        vector<int> pre(n);
+        pre[0] = 1 << (s[0] - 'a');
+        for (int i = 1; i < n; i++) {
+            // 把集合 pre[i-1] 与集合 {s[i]-'a'} 合并，得到集合 pre[i]
+            pre[i] = pre[i - 1] | 1 << (s[i] - 'a');
+        }
+
+        vector<int> suf(n + 1);
+        for (int i = n - 1; i >= 0; i--) {
+            suf[i] = suf[i + 1] | 1 << (s[i] - 'a');
+        }
+
+        vector<int> ans(queries.size());
+        int memo[26][26]{};
+        for (int k = 0; k < queries.size(); k++) {
+            int l = queries[k][0] - 'a';
+            int r = queries[k][1] - 'a';
+
+            int& res = memo[l][r];
+            if (res == 0) {
+                int mask = ((1 << (r + 1)) - 1) >> l << l; // 由 [l, r] 中的字母组成的集合
+                int left = -1, right = n - 1;
+                while (left + 1 < right) {
+                    int mid = left + (right - left) / 2;
+                    if (popcount(1u * (pre[mid] & mask)) >= popcount(1u * (suf[mid + 1] & mask))) {
+                        right = mid;
+                    } else {
+                        left = mid;
+                    }
+                }
+                int i = right;
+                if (popcount(1u * (pre[i] & mask)) > popcount(1u * (suf[i + 1] & mask))) {
+                    i = -1;
+                }
+                res = i + 2; // 保证我们保存的是正数
+            }
+
+            ans[k] = res - 2;
+        }
+        return ans;
+    }
+};
+```
+
+```go [sol-Go]
+func balancedSplits(s string, queries []string) []int {
+	n := len(s)
+	pre := make([]int, n)
+	pre[0] = 1 << (s[0] - 'a')
+	for i := 1; i < n; i++ {
+		// 把集合 pre[i-1] 与集合 {s[i]-'a'} 合并，得到集合 pre[i] 
+		pre[i] = pre[i-1] | 1<<(s[i]-'a')
+	}
+
+	suf := make([]int, n+1)
+	for i := n - 1; i >= 0; i-- {
+		suf[i] = suf[i+1] | 1<<(s[i]-'a')
+	}
+
+	ans := make([]int, len(queries))
+	memo := [26][26]int{}
+	for k, q := range queries {
+		l, r := q[0]-'a', q[1]-'a'
+		if memo[l][r] == 0 {
+			mask := (1<<(r+1) - 1) >> l << l // 由 [l, r] 中的字母组成的集合
+			i := sort.Search(n-1, func(i int) bool {
+				return bits.OnesCount(uint(pre[i]&mask)) >= bits.OnesCount(uint(suf[i+1]&mask))
+			})
+			if bits.OnesCount(uint(pre[i]&mask)) > bits.OnesCount(uint(suf[i+1]&mask)) {
+				i = -1
+			}
+			memo[l][r] = i + 2 // 保证我们保存的是正数
+		}
+		ans[k] = memo[l][r] - 2
+	}
+	return ans
+}
+```
+
+#### 复杂度分析
+
+- 时间复杂度：$\mathcal{O}(n + \min(q, |\Sigma|^2)\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$q$ 是 $\textit{queries}$ 的长度，$|\Sigma|=26$ 是字符集合的大小。
+- 空间复杂度：$\mathcal{O}(n + \min(q, |\Sigma|^2))$。返回值不计入。
 
 ## 专题训练
 
