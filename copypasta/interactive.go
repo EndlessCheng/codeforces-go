@@ -46,9 +46,11 @@ https://codeforces.com/problemset/problem/1365/G 2800
 
 ## 数组/字符串 思维 构造
 
-https://codeforces.com/problemset/problem/727/C 1400
+https://codeforces.com/problemset/problem/727/C 1400 问 a[i]+a[j]
+https://codeforces.com/problemset/problem/1425/F 1400
 https://codeforces.com/problemset/problem/2013/C 1400
 https://codeforces.com/problemset/problem/1407/C 1600
+https://codeforces.com/problemset/problem/1797/C 1600 网格图
 https://codeforces.com/problemset/problem/2037/E 1600
 https://codeforces.com/problemset/problem/1934/C 1700 网格图
 https://codeforces.com/problemset/problem/730/B 1800 C++ std::minmax 源码
