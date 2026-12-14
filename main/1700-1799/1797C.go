@@ -1,8 +1,6 @@
 package main
 
-import (
-	. "fmt"
-)
+import . "fmt"
 
 // https://github.com/EndlessCheng
 func q97(r, c int) (d int) {
@@ -16,18 +14,9 @@ func cf1797C() {
 	for Scan(&T); T > 0; T-- {
 		Scan(&n, &m)
 		x := 1 + q97(1, 1)
-		if x > n {
-			Println("!", 1+q97(1, x), x)
-		} else if x > m {
-			Println("!", x, 1+q97(x, 1))
-		} else {
-			d := q97(x, x)
-			if q97(x, x-d) == 0 {
-				Println("!", x, x-d)
-			} else {
-				Println("!", x-d, x)
-			}
-		}
+		r := 1 + q97(1, min(x, m))
+		c := 1 + q97(min(x, n), 1)
+		Println("!", r, c)
 	}
 }
 
