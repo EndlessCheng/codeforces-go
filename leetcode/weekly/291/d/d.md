@@ -1,20 +1,21 @@
 ## 方法一：贡献法
 
-考虑每个 $s[i]$ 的贡献。
+考虑每个 $s[i]$ 对答案的贡献。
 
-对于重复字符，人为规定，**只考虑第一个字符的贡献**。比如子串中有多个字母 $\texttt{a}$，我们只计算其中第一个字母 $\texttt{a}$ 的贡献。
+示例 1 的 $s = \texttt{abbca}$，计算过程如下：
 
-设 $s[i]$ 上一次出现的下标为 $\textit{last}[s[i]]$。如果不存在则为 $-1$。
+- $s[0] = \texttt{a}$ 在子串 $\texttt{a},\texttt{ab},\texttt{abb},\texttt{abbc}$ 中都只出现一次，在 $\texttt{abbca}$ 中出现两次。为避免重复统计，人为规定，**只考虑第一个字母的贡献**。换句话说，$\texttt{abbca}$ 中的 $\texttt{a}$ 对答案的贡献算在 $s[0]$ 头上。
+- $s[1] = \texttt{b}$ 对答案的贡献，等于包含 $s[1]$ 的子串个数。左端点为 $0,1$，右端点为 $1,2,3,4$ 的子串都包含 $s[1]$，这样的子串有 $2\times 4 = 8$ 个。
+- $s[2] = \texttt{b}$ 对答案的贡献，等于包含 $s[2]$ 但不包含 $s[1]$ 的子串个数。这些子串是左端点为 $2$，右端点为 $2,3,4$ 的子串，有 $1\times 3 = 3$ 个。例如子串 $\texttt{abb}$ 中的 $\texttt{b}$ 对答案的贡献是 $1$，我们已经在 $s[1]$ 把这个贡献加到答案中了，所以 $s[2]$ 不能统计左端点小于 $2$ 的子串，否则就重复统计了。
+- $s[3] = \texttt{c}$ 对答案的贡献，等于包含 $s[3]$ 的子串个数。左端点为 $0,1,2,3$，右端点为 $3,4$ 的子串都包含 $s[3]$，这样的子串有 $4\times 2 = 8$ 个。
+- $s[4] = \texttt{a}$ 对答案的贡献，等于包含 $s[4]$ 但不包含 $s[0]$ 的子串个数。这些子串是左端点为 $1,2,3,4$，右端点为 $4$ 的子串，有 $4\times 1 = 4$ 个。
+- 答案为所有 $s[i]$ 的贡献之和，即 $5 + 8 + 3 + 8 + 4 = 28$。
 
-那么子串的左端点可以从 $\textit{last}[s[i]]+1$ 到 $i$，子串的右端点可以从 $i$ 到 $n-1$。
-
-所以 $s[i]$ 的贡献是
+一般地，设 $s[i]$ 上一次出现的下标为 $\textit{last}[s[i]]$，如果不存在则为 $-1$。子串的左端点可以从 $\textit{last}[s[i]]+1$ 到 $i$，这有 $i-\textit{last}[s[i]]$ 个；子串的右端点可以从 $i$ 到 $n-1$，这有 $n-i$ 个。根据乘法原理，$s[i]$ 对答案的贡献为
 
 $$
-(i-\textit{last}[s[i]]) \cdot (n-i)。
+(i-\textit{last}[s[i]]) \cdot (n-i)
 $$
-
-累加即为答案。
 
 ```py [sol-Python3]
 class Solution:
@@ -22,9 +23,9 @@ class Solution:
         last = {}
         n = len(s)
         ans = 0
-        for i, c in enumerate(s):
-            ans += (i - last.get(c, -1)) * (n - i)
-            last[c] = i
+        for i, ch in enumerate(s):
+            ans += (i - last.get(ch, -1)) * (n - i)
+            last[ch] = i
         return ans
 ```
 
@@ -36,9 +37,9 @@ class Solution {
         int n = s.length();
         long ans = 0;
         for (int i = 0; i < n; i++) {
-            int c = s.charAt(i) - 'a';
-            ans += (long) (i - last[c]) * (n - i);
-            last[c] = i;
+            int ch = s.charAt(i) - 'a';
+            ans += (long) (i - last[ch]) * (n - i);
+            last[ch] = i;
         }
         return ans;
     }
@@ -49,13 +50,14 @@ class Solution {
 class Solution {
 public:
     long long appealSum(string s) {
-        vector<int> last(26, -1);
+        int last[26]{};
+        ranges::fill(last, -1);
         int n = s.size();
         long long ans = 0;
         for (int i = 0; i < n; i++) {
-            int c = s[i] - 'a';
-            ans += 1LL * (i - last[c]) * (n - i);
-            last[c] = i;
+            int ch = s[i] - 'a';
+            ans += 1LL * (i - last[ch]) * (n - i);
+            last[ch] = i;
         }
         return ans;
     }
@@ -66,13 +68,13 @@ public:
 func appealSum(s string) (ans int64) {
 	last := [26]int{}
 	for i := range last {
-		last[i] = -1 // 初始化成 -1 可以让提示 2-2 中的两种情况合并成一个公式
+		last[i] = -1
 	}
 	n := len(s)
-	for i, c := range s {
-		c -= 'a'
-		ans += int64(i-last[c]) * int64(n-i)
-		last[c] = i
+	for i, ch := range s {
+		ch -= 'a'
+		ans += int64(i-last[ch]) * int64(n-i)
+		last[ch] = i
 	}
 	return
 }
@@ -85,46 +87,41 @@ func appealSum(s string) (ans int64) {
 
 ## 方法二：增量法
 
-#### 提示 1-1
+假设我们算出了以 $s[i-1]$ 结尾的子串的引力值之和，能否 $\mathcal{O}(1)$ 得到以 $s[i]$ 结尾的子串的引力值之和？
 
-将**所有子串**按照其末尾字符的下标分组。
+想一想，如果把 $s[i]$ 添加到以 $s[i-1]$ 结尾的子串的末尾，这些以 $s[i-1]$ 结尾的子串的引力值会增加多少？
 
-#### 提示 1-2
-
-考虑两组**相邻**的子串：以 $s[i-1]$ 结尾的子串、以 $s[i]$ 结尾的子串。
-
-#### 提示 1-3
-
-以 $s[i]$ 结尾的子串，可以看成是以 $s[i-1]$ 结尾的子串，在末尾添加上 $s[i]$ 组成。
-
-**上面这一串提示是思考子串统计类问题的通用技巧之一。**
-
-#### 提示 2-1
-
-从左往右遍历 $s$，考虑将 $s[i]$ 添加到以 $s[i-1]$ 结尾的子串的末尾。添加后，这些以 $s[i-1]$ 结尾的子串的引力值会增加多少？
-
-#### 提示 2-2
+设 $f_i$ 为以 $s[i]$ 结尾的子串的引力值之和。
 
 分类讨论：
 
-- 如果 $s[i]$ 之前没有遇到过，那么这些子串的引力值都会增加 $1$，这些子串的引力值之和会增加 $i$，再加上 $1$，即 $s[i]$ 单独组成的子串的引力值；
-- 如果 $s[i]$ 之前遇到过，设其上次出现的下标为 $j$，那么向子串 $s[0..i-1],\ s[1..i-1],\ s[2..i-1],\cdots,s[j..i-1]$ 的末尾添加 $s[i]$ 后，这些子串的引力值是不会变化的，因为 $s[i]$ 已经在 $s[j]$ 处出现过了；而子串 $s[j+1..i-1],\ s[j+2..i-1],\cdots,s[i-1..i-1]$ 由于不包含字符 $s[i]$，这些子串的引力值都会增加 $1$，因此有 $i-j-1$ 个子串的引力值会增加 $1$，这些子串的引力值之和会增加 $i-j-1$，再加上 $1$，即 $s[i]$ 单独组成的子串的引力值。
+- 如果 $s[0,i-1]$ 不含 $s[i]$，那么以 $s[i-1]$ 结尾的子串的引力值都会增加 $1$。由于以 $s[i-1]$ 结尾的子串有 $i$ 个，所以这些子串的引力值之和会增加 $i$。再加上 $s[i,i]$ 也是一个子串，其引力值为 $1$，所以有 $f_i = f_{i-1} + i + 1$。
+- 如果 $s[0,i-1]$ 包含 $s[i]$，设其上次出现的下标为 $j$，那么：
+    - 在子串 $s[0,i-1],s[1,i-1],\ldots,s[j,i-1]$ 的末尾添加 $s[i]$，这些子串的引力值不变，因为 $s[i]$ 已经在 $s[j]$ 处出现过了。
+    - 由于子串 $s[j+1,i-1],s[j+2,i-1],\ldots,s[i-1,i-1]$ 都不包含字母 $s[i]$，所以添加 $s[i]$ 后，这些子串的引力值都会增加 $1$。
+    - 因此，有 $i-j-1$ 个子串的引力值会增加 $1$，这些子串的引力值之和会增加 $i-j-1$。再加上 $s[i,i]$ 也是一个子串，其引力值为 $1$，所以有 $f_i = f_{i-1} + i - j$。
 
-#### 提示 2-3
+一般地，设 $s[i]$ 上一次出现的下标为 $\textit{last}[s[i]]$，如果不存在则为 $-1$。我们有
 
-模拟上述过程，遍历 $s$ 的过程中用一个变量 $\textit{sumG}$ 维护以 $s[i]$ 结尾的子串的引力值之和，同时用一个数组或哈希表 $\textit{last}$ 记录每个字符上次出现的下标。
+$$
+f_i = f_{i-1} + i - \textit{last}[s[i]]
+$$
 
-累加遍历中的 $\textit{sumG}$ 即为答案（根据提示 1-1）。
+答案为
+
+$$
+\sum_{i=0}^{n-1} f_i
+$$
 
 ```py [sol-Python3]
 class Solution:
     def appealSum(self, s: str) -> int:
         last = {}
-        ans = sum_g = 0
-        for i, c in enumerate(s):
-            sum_g += i - last.get(c, -1)  # 将提示 2-2 中的两种情况合并成一个公式
-            ans += sum_g
-            last[c] = i
+        ans = f = 0
+        for i, ch in enumerate(s):
+            f += i - last.get(ch, -1)
+            ans += f
+            last[ch] = i
         return ans
 ```
 
@@ -132,14 +129,15 @@ class Solution:
 class Solution {
     public long appealSum(String s) {
         int[] last = new int[26];
-        Arrays.fill(last, -1); // 初始化成 -1 可以让提示 2-2 中的两种情况合并成一个公式
+        Arrays.fill(last, -1);
+        int n = s.length();
         long ans = 0;
-        int sumG = 0;
-        for (int i = 0; i < s.length(); i++) {
-            int c = s.charAt(i) - 'a';
-            sumG += i - last[c];
-            ans += sumG;
-            last[c] = i;
+        int f = 0;
+        for (int i = 0; i < n; i++) {
+            int ch = s.charAt(i) - 'a';
+            f += i - last[ch];
+            ans += f;
+            last[ch] = i;
         }
         return ans;
     }
@@ -150,14 +148,15 @@ class Solution {
 class Solution {
 public:
     long long appealSum(string s) {
-        vector<int> last(26, -1); // 初始化成 -1 可以让提示 2-2 中的两种情况合并成一个公式
+        int last[26]{};
+        ranges::fill(last, -1);
         long long ans = 0;
-        int sum_g = 0;
+        int f = 0;
         for (int i = 0; i < s.size(); i++) {
-            int c = s[i] - 'a';
-            sum_g += i - last[c];
-            ans += sum_g;
-            last[c] = i;
+            int ch = s[i] - 'a';
+            f += i - last[ch];
+            ans += f;
+            last[ch] = i;
         }
         return ans;
     }
@@ -168,14 +167,14 @@ public:
 func appealSum(s string) (ans int64) {
 	last := [26]int{}
 	for i := range last {
-		last[i] = -1 // 初始化成 -1 可以让提示 2-2 中的两种情况合并成一个公式
+		last[i] = -1
 	}
-	sumG := 0
-	for i, c := range s {
-		c -= 'a'
-		sumG += i - last[c]
-		ans += int64(sumG)
-		last[c] = i
+	f := 0
+	for i, ch := range s {
+		ch -= 'a'
+		f += i - last[ch]
+		ans += int64(f)
+		last[ch] = i
 	}
 	return
 }

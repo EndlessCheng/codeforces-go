@@ -1,7 +1,7 @@
 package main
 
 // github.com/EndlessCheng/codeforces-go
-func appealSum(s string) (ans int64) {
+func appealSum1(s string) (ans int64) {
 	last := [26]int{}
 	for i := range last {
 		last[i] = -1
@@ -15,17 +15,17 @@ func appealSum(s string) (ans int64) {
 	return
 }
 
-func appealSum2(s string) (ans int64) {
+func appealSum(s string) (ans int64) {
 	last := [26]int{}
 	for i := range last {
-		last[i] = -1 // 初始化成 -1 可以让提示 2-2 中的两种情况合并成一个公式
+		last[i] = -1
 	}
-	sumG := 0
-	for i, c := range s {
-		c -= 'a'
-		sumG += i - last[c]
-		ans += int64(sumG)
-		last[c] = i
+	f := 0
+	for i, ch := range s {
+		ch -= 'a'
+		f += i - last[ch]
+		ans += int64(f)
+		last[ch] = i
 	}
 	return
 }
