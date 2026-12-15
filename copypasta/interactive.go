@@ -102,6 +102,7 @@ https://codeforces.com/problemset/problem/1514/E 2700 竞赛图 SCC
 https://codeforces.com/problemset/problem/679/A 1400 判断质数
 https://codeforces.com/problemset/problem/1155/E 2200 拉格朗日插值
 https://codeforces.com/problemset/problem/1355/F 2600
+https://codeforces.com/problemset/problem/1406/E 2600 埃氏筛背景 + 分块
 
 ## 其他
 
