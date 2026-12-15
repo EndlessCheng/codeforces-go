@@ -366,8 +366,10 @@ func balancedSplits(s string, queries []string) []int {
 
 #### 复杂度分析
 
-- 时间复杂度：$\mathcal{O}(n + \min(q, |\Sigma|^2)\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$q$ 是 $\textit{queries}$ 的长度，$|\Sigma|=26$ 是字符集合的大小。
+- 时间复杂度：$\mathcal{O}(n + q + \min(q, |\Sigma|^2)\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$q$ 是 $\textit{queries}$ 的长度，$|\Sigma|=26$ 是字符集合的大小。
 - 空间复杂度：$\mathcal{O}(n + \min(q, |\Sigma|^2))$。返回值不计入。
+
+**注**：在从左到右遍历 $s$ 的过程中，不同字母个数只会变大（或者不变），所以至多有 $26$ 个不同的 $\textit{pre}$。同理，至多有 $26$ 个不同的 $\textit{suf}$（不算 $\textit{suf}[n]=0$）。所以二分只需考虑 $52$ 个位置，时间复杂度可以优化为 $\mathcal{O}(n + q + \min(q, |\Sigma|^2)\log |\Sigma|)$。
 
 ## 专题训练
 
