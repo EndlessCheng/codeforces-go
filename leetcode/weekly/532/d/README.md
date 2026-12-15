@@ -62,7 +62,7 @@ class Solution:
         def calc(q: str) -> int:
             l = ord(q[0]) - ord_a
             r = ord(q[1]) - ord_a + 1
-            mask = ((1 << r) - 1) >> l << l  # 由 [l, r) 中的字母组成的集合
+            mask = (1 << r) - (1 << l)  # 由 [l, r) 中的字母组成的集合
             i = bisect_left(range(n - 1), True, key=lambda i: 
                 (pre[i] & mask).bit_count() >= (suf[i + 1] & mask).bit_count())
             if (pre[i] & mask).bit_count() > (suf[i + 1] & mask).bit_count():
@@ -93,7 +93,7 @@ class Solution {
         for (int k = 0; k < queries.length; k++) {
             int l = queries[k].charAt(0) - 'a';
             int r = queries[k].charAt(1) - 'a' + 1;
-            int mask = ((1 << r) - 1) >> l << l; // 由 [l, r) 中的字母组成的集合
+            int mask = (1 << r) - (1 << l); // 由 [l, r) 中的字母组成的集合
 
             int left = -1;
             int right = n - 1;
@@ -138,7 +138,7 @@ public:
         for (int k = 0; k < queries.size(); k++) {
             int l = queries[k][0] - 'a';
             int r = queries[k][1] - 'a' + 1;
-            int mask = ((1 << r) - 1) >> l << l; // 由 [l, r) 中的字母组成的集合
+            int mask = (1 << r) - (1 << l); // 由 [l, r) 中的字母组成的集合
 
             int left = -1, right = n - 1;
             while (left + 1 < right) {
@@ -179,7 +179,7 @@ func balancedSplits(s string, queries []string) []int {
 	ans := make([]int, len(queries))
 	for k, q := range queries {
 		l, r := q[0]-'a', q[1]-'a'+1
-		mask := (1<<r - 1) >> l << l // 由 [l, r) 中的字母组成的集合
+		mask := 1<<r - 1<<l // 由 [l, r) 中的字母组成的集合
 		i := sort.Search(n-1, func(i int) bool {
 			return bits.OnesCount(uint(pre[i]&mask)) >= bits.OnesCount(uint(suf[i+1]&mask))
 		})
@@ -221,7 +221,7 @@ class Solution:
         def calc(q: str) -> int:
             l = ord(q[0]) - ord_a
             r = ord(q[1]) - ord_a + 1
-            mask = ((1 << r) - 1) >> l << l  # 由 [l, r) 中的字母组成的集合
+            mask = (1 << r) - (1 << l)  # 由 [l, r) 中的字母组成的集合
             i = bisect_left(range(n - 1), True, key=lambda i: 
                 (pre[i] & mask).bit_count() >= (suf[i + 1] & mask).bit_count())
             if (pre[i] & mask).bit_count() > (suf[i + 1] & mask).bit_count():
@@ -255,7 +255,7 @@ class Solution {
             int r = queries[k].charAt(1) - 'a';
 
             if (memo[l][r] == 0) {
-                int mask = ((1 << (r + 1)) - 1) >> l << l; // 由 [l, r] 中的字母组成的集合
+                int mask = (1 << (r + 1)) - (1 << l); // 由 [l, r] 中的字母组成的集合
                 int left = -1;
                 int right = n - 1;
                 while (left + 1 < right) {
@@ -305,7 +305,7 @@ public:
 
             int& res = memo[l][r];
             if (res == 0) {
-                int mask = ((1 << (r + 1)) - 1) >> l << l; // 由 [l, r] 中的字母组成的集合
+                int mask = (1 << (r + 1)) - (1 << l); // 由 [l, r] 中的字母组成的集合
                 int left = -1, right = n - 1;
                 while (left + 1 < right) {
                     int mid = left + (right - left) / 2;
@@ -349,7 +349,7 @@ func balancedSplits(s string, queries []string) []int {
 	for k, q := range queries {
 		l, r := q[0]-'a', q[1]-'a'
 		if memo[l][r] == 0 {
-			mask := (1<<(r+1) - 1) >> l << l // 由 [l, r] 中的字母组成的集合
+			mask := 1<<(r+1) - 1<<l // 由 [l, r] 中的字母组成的集合
 			i := sort.Search(n-1, func(i int) bool {
 				return bits.OnesCount(uint(pre[i]&mask)) >= bits.OnesCount(uint(suf[i+1]&mask))
 			})
@@ -369,7 +369,7 @@ func balancedSplits(s string, queries []string) []int {
 - 时间复杂度：$\mathcal{O}(n + q + \min(q, |\Sigma|^2)\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$q$ 是 $\textit{queries}$ 的长度，$|\Sigma|=26$ 是字符集合的大小。
 - 空间复杂度：$\mathcal{O}(n + \min(q, |\Sigma|^2))$。返回值不计入。
 
-**注**：在从左到右遍历 $s$ 的过程中，不同字母个数只会变大（或者不变），所以至多有 $26$ 个不同的 $\textit{pre}$。同理，至多有 $26$ 个不同的 $\textit{suf}$（不算 $\textit{suf}[n]=0$）。所以二分只需考虑 $52$ 个位置，时间复杂度可以优化为 $\mathcal{O}(n + q + \min(q, |\Sigma|^2)\log |\Sigma|)$。
+**注**：在从左到右遍历 $s$ 的过程中，不同字母个数只会变大（或者不变），所以至多有 $26$ 个不同的 $\textit{pre}$。同理，至多有 $26$ 个不同的 $\textit{suf}$（不算 $\textit{suf}[n]=0$）。所以二分只需考虑至多 $52$ 个位置，时间复杂度可以优化为 $\mathcal{O}(n + q + \min(q, |\Sigma|^2)\log |\Sigma|)$。
 
 ## 专题训练
 

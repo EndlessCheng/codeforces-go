@@ -25,7 +25,7 @@ func balancedSplits(s string, queries []string) []int {
 	for k, q := range queries {
 		l, r := q[0]-'a', q[1]-'a'
 		if memo[l][r] == 0 {
-			mask := (1<<(r+1) - 1) >> l << l // 由 [l, r] 中的字母组成的集合
+			mask := 1<<(r+1) - 1<<l // 由 [l, r] 中的字母组成的集合
 			i := sort.Search(n-1, func(i int) bool {
 				return bits.OnesCount(uint(pre[i]&mask)) >= bits.OnesCount(uint(suf[i+1]&mask))
 			})
