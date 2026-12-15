@@ -28,6 +28,7 @@ https://codeforces.com/problemset/problem/2219/B2 2000 奇偶性
 https://codeforces.com/problemset/problem/1363/D 2100
 https://codeforces.com/problemset/problem/713/B 2200 分类讨论
 https://codeforces.com/problemset/problem/1520/F2 2200
+https://codeforces.com/problemset/problem/1592/D 2300
 https://codeforces.com/problemset/problem/2163/D2 2500
 https://codeforces.com/problemset/problem/1838/F 3000
 
@@ -53,6 +54,7 @@ https://codeforces.com/problemset/problem/1407/C 1600
 https://codeforces.com/problemset/problem/1797/C 1600 网格图
 https://codeforces.com/problemset/problem/2037/E 1600
 https://codeforces.com/problemset/problem/1934/C 1700 网格图
+https://codeforces.com/problemset/problem/2135/B 1700 曼哈顿距离
 https://codeforces.com/problemset/problem/730/B 1800 C++ std::minmax 源码
 https://codeforces.com/problemset/problem/2038/G 1900
 https://codeforces.com/problemset/problem/896/B 2000
@@ -85,6 +87,7 @@ https://codeforces.com/problemset/problem/1146/C 1700 二分 直径
 https://codeforces.com/problemset/problem/1534/D 1800 奇偶
 https://codeforces.com/problemset/problem/1044/B 1900
 https://codeforces.com/problemset/problem/1305/D 1900 LCA 排除法 拓扑排序
+https://codeforces.com/problemset/problem/1592/D 2300 二分
 https://codeforces.com/problemset/problem/1174/F 2400
 https://codeforces.com/problemset/problem/1370/F2 2700
 
