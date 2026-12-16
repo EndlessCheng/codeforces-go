@@ -1,17 +1,20 @@
 package main
 
 // github.com/EndlessCheng/codeforces-go
-func kthDistinct(a []string, k int) (ans string) {
+func kthDistinct(arr []string, k int) string {
 	cnt := map[string]int{}
-	for _, s := range a {
+	for _, s := range arr {
 		cnt[s]++
 	}
-	for _, s := range a {
+
+	for _, s := range arr {
 		if cnt[s] == 1 {
-			if k--; k == 0 {
+			k--
+			if k == 0 {
 				return s
 			}
 		}
 	}
-	return
+
+	return ""
 }
