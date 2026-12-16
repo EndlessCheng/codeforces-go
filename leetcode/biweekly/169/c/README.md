@@ -174,46 +174,37 @@ func longestSubarray(nums []int) int {
 
 [例题讲解](https://leetcode.cn/problems/longest-even-odd-subarray-with-threshold/solutions/2528771/jiao-ni-yi-ci-xing-ba-dai-ma-xie-dui-on-zuspx/)
 
-对于本题，$\textit{nums}$ 包含若干段非递减子数组。修改非递减子数组的中间元素是无意义的，所以修改操作只会发生在非递减子数组的端点旁边。用分组循环找到非递减子数组的端点。
+对于本题，把 $\textit{nums}$ 划分为若干段非递减子数组。修改非递减子数组的中间元素是无意义的，所以修改操作只会发生在非递减子数组的端点旁边。用分组循环找到非递减子数组的端点。
+
+对于两段相邻的长度均大于 $1$ 的非递减子数组 $[a,b-1]$ 和 $[b,c]$：
+
+- 如果 $\textit{nums}[b-2] \le \textit{nums}[b]$，那么把 $\textit{nums}[b-1]$ 改为 $\textit{nums}[b]$，即可让这两段合为一个非递减段。
+- 如果 $\textit{nums}[b-1] \le \textit{nums}[b+1]$，那么把 $\textit{nums}[b]$ 改为 $\textit{nums}[b+1]$，即可让这两段合为一个非递减段。
+- 否则这两段无法合并。一个非递减段 $[b,c]$ 通过修改 $\textit{nums}[b-1]$ 或者 $\textit{nums}[c+1]$，可以让长度再加一（但不能超过 $n$）。
 
 ```py [sol-Python3]
 class Solution:
-    def longestSubarray(self, nums: List[int]) -> int:
+    def longestSubarray(self, nums: list[int]) -> int:
         n = len(nums)
-        ans = min(n, 2)
-        i = 1
+        ans = pre_start = i = 0
         while i < n:
-            if nums[i - 1] > nums[i]:
-                i += 1
-                continue
-
-            # 枚举 i-1 和 i 作为非递减子数组的前两项
-            start = i - 1
-            # 往右移动，直到 nums[i] 不满足非递减
+            start = i
             i += 1
             while i < n and nums[i - 1] <= nums[i]:
                 i += 1
 
-            # 现在 [start, i-1] 是非递减子数组
-            # 要想让子数组更长，要么改左边的 nums[start-1]，要么改右边的 nums[i] 或者 nums[i-1]
+            # 当前非递减段为 [start, i-1]
+            # 上一非递减段为 [pre_start, start-1]
+            # 如果上一段的倒数第二个数 <= 当前这段的第一个数，
+            # 或者上一段的倒数第一个数 <= 当前这段的第二个数，那么这两段可以拼起来
+            if i - start > 1 and start - pre_start > 1 and (
+                nums[start - 2] <= nums[start] or nums[start - 1] <= nums[start + 1]):
+                ans = max(ans, i - pre_start)
+            else:
+                # 否则，当前这段通过修改 nums[start-1] 或者 nums[i]，可以让长度再加一（但不能超过 n）
+                ans = max(ans, min(i - start + 1, n))
 
-            # 改 nums[start-1]
-            ans = max(ans, i - max(start - 1, 0))  # 非递减子数组 [max(start-1,0), i-1]
-            # 继续往左延长的情况等同于上一段继续往右延长，无需重复计算
-
-            if i == n:
-                break
-
-            # 改 nums[i] 或者 nums[i-1]
-            if i < n - 1 and (nums[i - 1] <= nums[i + 1] or nums[i - 2] <= nums[i] <= nums[i + 1]):  # 可以和 nums[i+1] 连起来
-                # 继续往右延长
-                j = i + 2
-                while j < n and nums[j - 1] <= nums[j]:
-                    j += 1
-                ans = max(ans, j - start)  # 非递减子数组 [start, j-1]
-            else:  # 子数组右端点最远只能到 i
-                ans = max(ans, i - start + 1)  # 非递减子数组 [start, i]
-
+            pre_start = start
         return ans
 ```
 
@@ -221,44 +212,28 @@ class Solution:
 class Solution {
     public int longestSubarray(int[] nums) {
         int n = nums.length;
-        int ans = Math.min(n, 2);
-        int i = 1;
-        while (i < n) {
-            if (nums[i - 1] > nums[i]) {
-                i++;
-                continue;
-            }
-
-            // 枚举 i-1 和 i 作为非递减子数组的前两项
-            int start = i - 1;
-            // 往右移动，直到 nums[i] 不满足非递减
+        int preStart = 0;
+        int ans = 0;
+        for (int i = 0; i < n;) {
+            int start = i;
             i++;
             while (i < n && nums[i - 1] <= nums[i]) {
                 i++;
             }
 
-            // 现在 [start, i-1] 是非递减子数组
-            // 要想让子数组更长，要么改左边的 nums[start-1]，要么改右边的 nums[i] 或者 nums[i-1]
-
-            // 改 nums[start-1]
-            ans = Math.max(ans, i - Math.max(start - 1, 0)); // 非递减子数组 [max(start-1,0), i-1]
-            // 继续往左延长的情况等同于上一段继续往右延长，无需重复计算
-
-            if (i == n) {
-                break;
+            // 当前非递减段为 [start, i-1]
+            // 上一非递减段为 [preStart, start-1]
+            // 如果上一段的倒数第二个数 <= 当前这段的第一个数，
+            // 或者上一段的倒数第一个数 <= 当前这段的第二个数，那么这两段可以拼起来
+            if (i - start > 1 && start - preStart > 1 &&
+                (nums[start - 2] <= nums[start] || nums[start - 1] <= nums[start + 1])) {
+                ans = Math.max(ans, i - preStart);
+            } else {
+                // 否则，当前这段通过修改 nums[start-1] 或者 nums[i]，可以让长度再加一（但不能超过 n）
+                ans = Math.max(ans, Math.min(i - start + 1, n));
             }
 
-            // 改 nums[i] 或者 nums[i-1]
-            if (i < n - 1 && (nums[i - 1] <= nums[i + 1] || nums[i - 2] <= nums[i] && nums[i] <= nums[i + 1])) { // 可以和 nums[i+1] 连起来
-                // 继续往右延长
-                int j = i + 2;
-                while (j < n && nums[j - 1] <= nums[j]) {
-                    j++;
-                }
-                ans = Math.max(ans, j - start); // 非递减子数组 [start, j-1]
-            } else { // 子数组右端点最远只能到 i
-                ans = Math.max(ans, i - start + 1); // 非递减子数组 [start, i]
-            }
+            preStart = start;
         }
         return ans;
     }
@@ -270,44 +245,28 @@ class Solution {
 public:
     int longestSubarray(vector<int>& nums) {
         int n = nums.size();
-        int ans = min(n, 2);
-        int i = 1;
-        while (i < n) {
-            if (nums[i - 1] > nums[i]) {
-                i++;
-                continue;
-            }
-
-            // 枚举 i-1 和 i 作为非递减子数组的前两项
-            int start = i - 1;
-            // 往右移动，直到 nums[i] 不满足非递减
+        int pre_start = 0;
+        int ans = 0;
+        for (int i = 0; i < n;) {
+            int start = i;
             i++;
             while (i < n && nums[i - 1] <= nums[i]) {
                 i++;
             }
 
-            // 现在 [start, i-1] 是非递减子数组
-            // 要想让子数组更长，要么改左边的 nums[start-1]，要么改右边的 nums[i] 或者 nums[i-1]
-
-            // 改 nums[start-1]
-            ans = max(ans, i - max(start - 1, 0)); // 非递减子数组 [max(start-1,0), i-1]
-            // 继续往左延长的情况等同于上一段继续往右延长，无需重复计算
-
-            if (i == n) {
-                break;
+            // 当前非递减段为 [start, i-1]
+            // 上一非递减段为 [preStart, start-1]
+            // 如果上一段的倒数第二个数 <= 当前这段的第一个数，
+            // 或者上一段的倒数第一个数 <= 当前这段的第二个数，那么这两段可以拼起来
+            if (i - start > 1 && start - pre_start > 1 &&
+                (nums[start - 2] <= nums[start] || nums[start - 1] <= nums[start + 1])) {
+                ans = max(ans, i - pre_start);
+            } else {
+                // 否则，当前这段通过修改 nums[start-1] 或者 nums[i]，可以让长度再加一（但不能超过 n）
+                ans = max(ans, min(i - start + 1, n));
             }
 
-            // 改 nums[i] 或者 nums[i-1]
-            if (i < n - 1 && (nums[i - 1] <= nums[i + 1] || nums[i - 2] <= nums[i] && nums[i] <= nums[i + 1])) { // 可以和 nums[i+1] 连起来
-                // 继续往右延长
-                int j = i + 2;
-                while (j < n && nums[j - 1] <= nums[j]) {
-                    j++;
-                }
-                ans = max(ans, j - start); // 非递减子数组 [start, j-1]
-            } else { // 子数组右端点最远只能到 i
-                ans = max(ans, i - start + 1); // 非递减子数组 [start, i]
-            }
+            pre_start = start;
         }
         return ans;
     }
@@ -315,50 +274,37 @@ public:
 ```
 
 ```go [sol-Go]
-func longestSubarray(nums []int) int {
+func longestSubarray(nums []int) (ans int) {
 	n := len(nums)
-	ans := min(n, 2)
-	for i := 1; i < n; {
-		if nums[i-1] > nums[i] {
+	preStart := 0
+	for i := 0; i < n; {
+		start := i
+		i++
+		for i < n && nums[i-1] <= nums[i] {
 			i++
-			continue
 		}
 
-		// 枚举 i-1 和 i 作为非递减子数组的前两项
-		start := i - 1
-		// 往右移动，直到 nums[i] 不满足非递减
-		for i++; i < n && nums[i-1] <= nums[i]; i++ {
+		// 当前非递减段为 [start, i-1]
+		// 上一非递减段为 [preStart, start-1]
+		// 如果上一段的倒数第二个数 <= 当前这段的第一个数，
+		// 或者上一段的倒数第一个数 <= 当前这段的第二个数，那么这两段可以拼起来
+		if i-start > 1 && start-preStart > 1 &&
+			(nums[start-2] <= nums[start] || nums[start-1] <= nums[start+1]) {
+			ans = max(ans, i-preStart)
+		} else {
+			// 否则，当前这段通过修改 nums[start-1] 或者 nums[i]，可以让长度再加一（但不能超过 n）
+			ans = max(ans, min(i-start+1, n))
 		}
 
-		// 现在 [start, i-1] 是非递减子数组
-		// 要想让子数组更长，要么改左边的 nums[start-1]，要么改右边的 nums[i] 或者 nums[i-1]
-
-		// 改 nums[start-1]
-		ans = max(ans, i-max(start-1, 0)) // 非递减子数组 [max(start-1,0), i-1]
-		// 继续往左延长的情况等同于上一段继续往右延长，无需重复计算
-
-		if i == n {
-			break
-		}
-
-		// 改 nums[i] 或者 nums[i-1]
-		if i < n-1 && (nums[i-1] <= nums[i+1] || nums[i-2] <= nums[i] && nums[i] <= nums[i+1]) { // 可以和 nums[i+1] 连起来
-			// 继续往右延长
-			j := i + 2
-			for ; j < n && nums[j-1] <= nums[j]; j++ {
-			}
-			ans = max(ans, j-start) // 非递减子数组 [start, j-1]
-		} else { // 子数组右端点最远只能到 i
-			ans = max(ans, i-start+1) // 非递减子数组 [start, i]
-		}
+		preStart = start
 	}
-	return ans
+	return
 }
 ```
 
 #### 复杂度分析
 
-- 时间复杂度：$\mathcal{O}(n)$，其中 $n$ 是 $\textit{nums}$ 的长度。每个数至多遍历两次。
+- 时间复杂度：$\mathcal{O}(n)$，其中 $n$ 是 $\textit{nums}$ 的长度。二重循环的下标 $i$ 至多增加 $n$ 次，所以二重循环的循环次数是 $\mathcal{O}(n)$。
 - 空间复杂度：$\mathcal{O}(1)$。
 
 ## 方法三：状态机 DP
@@ -670,19 +616,21 @@ func longestSubarray(nums []int) int {
 
 ## 分类题单
 
-[如何科学刷题？](https://leetcode.cn/circle/discuss/RvFUtj/)
+[如何科学刷题？](https://leetcode.cn/discuss/post/3141566/ru-he-ke-xue-shua-ti-by-endlesscheng-q3yd/)
 
-1. [滑动窗口与双指针（定长/不定长/单序列/双序列/三指针/分组循环）](https://leetcode.cn/circle/discuss/0viNMK/)
-2. [二分算法（二分答案/最小化最大值/最大化最小值/第K小）](https://leetcode.cn/circle/discuss/SqopEo/)
-3. [单调栈（基础/矩形面积/贡献法/最小字典序）](https://leetcode.cn/circle/discuss/9oZFK9/)
-4. [网格图（DFS/BFS/综合应用）](https://leetcode.cn/circle/discuss/YiXPXW/)
-5. [位运算（基础/性质/拆位/试填/恒等式/思维）](https://leetcode.cn/circle/discuss/dHn9Vk/)
-6. [图论算法（DFS/BFS/拓扑排序/基环树/最短路/最小生成树/网络流）](https://leetcode.cn/circle/discuss/01LUak/)
-7. [动态规划（入门/背包/划分/状态机/区间/状压/数位/数据结构优化/树形/博弈/概率期望）](https://leetcode.cn/circle/discuss/tXLS3i/)
-8. [常用数据结构（前缀和/差分/栈/队列/堆/字典树/并查集/树状数组/线段树）](https://leetcode.cn/circle/discuss/mOr1u6/)
-9. [数学算法（数论/组合/概率期望/博弈/计算几何/随机算法）](https://leetcode.cn/circle/discuss/IYT3ss/)
-10. [贪心与思维（基本贪心策略/反悔/区间/字典序/数学/思维/脑筋急转弯/构造）](https://leetcode.cn/circle/discuss/g6KTKL/)
-11. [链表、树与回溯（前后指针/快慢指针/DFS/BFS/直径/LCA）](https://leetcode.cn/circle/discuss/K0n2gO/)
-12. [字符串（KMP/Z函数/Manacher/字符串哈希/AC自动机/后缀数组/子序列自动机）](https://leetcode.cn/circle/discuss/SJFwQI/)
+1. [滑动窗口与双指针（定长/不定长/单序列/双序列/三指针/分组循环）](https://leetcode.cn/discuss/post/3578981/ti-dan-hua-dong-chuang-kou-ding-chang-bu-rzz7/)
+2. [二分算法（二分答案/最小化最大值/最大化最小值/第K小）](https://leetcode.cn/discuss/post/3579164/ti-dan-er-fen-suan-fa-er-fen-da-an-zui-x-3rqn/)
+3. [单调栈（基础/矩形面积/贡献法/最小字典序）](https://leetcode.cn/discuss/post/3579480/ti-dan-dan-diao-zhan-ju-xing-xi-lie-zi-d-u4hk/)
+4. [网格图（DFS/BFS/综合应用）](https://leetcode.cn/discuss/post/3580195/fen-xiang-gun-ti-dan-wang-ge-tu-dfsbfszo-l3pa/)
+5. [位运算（基础/性质/拆位/试填/恒等式/思维）](https://leetcode.cn/discuss/post/3580371/fen-xiang-gun-ti-dan-wei-yun-suan-ji-chu-nth4/)
+6. [图论算法（DFS/BFS/拓扑排序/基环树/最短路/最小生成树/网络流）](https://leetcode.cn/discuss/post/3581143/fen-xiang-gun-ti-dan-tu-lun-suan-fa-dfsb-qyux/)
+7. [动态规划（入门/背包/划分/状态机/区间/状压/数位/数据结构优化/树形/博弈/概率期望）](https://leetcode.cn/discuss/post/3581838/fen-xiang-gun-ti-dan-dong-tai-gui-hua-ru-007o/)
+8. [常用数据结构（前缀和/差分/栈/队列/堆/字典树/并查集/树状数组/线段树）](https://leetcode.cn/discuss/post/3583665/fen-xiang-gun-ti-dan-chang-yong-shu-ju-j-bvmv/)
+9. [数学算法（数论/组合/概率期望/博弈/计算几何/随机算法）](https://leetcode.cn/discuss/post/3584388/fen-xiang-gun-ti-dan-shu-xue-suan-fa-shu-gcai/)
+10. [贪心与思维（基本贪心策略/反悔/区间/字典序/数学/思维/脑筋急转弯/构造）](https://leetcode.cn/discuss/post/3091107/fen-xiang-gun-ti-dan-tan-xin-ji-ben-tan-k58yb/)
+11. [链表、树与回溯（前后指针/快慢指针/DFS/BFS/直径/LCA）](https://leetcode.cn/discuss/post/3142882/fen-xiang-gun-ti-dan-lian-biao-er-cha-sh-6srp/)
+12. [字符串（KMP/Z函数/Manacher/字符串哈希/AC自动机/后缀数组/子序列自动机）](https://leetcode.cn/discuss/post/3144832/fen-xiang-gun-ti-dan-zi-fu-chuan-kmpzhan-ugt4/)
 
 [我的题解精选（已分类）](https://github.com/EndlessCheng/codeforces-go/blob/master/leetcode/SOLUTIONS.md)
+
+欢迎关注 [B站@灵茶山艾府](https://space.bilibili.com/206214)

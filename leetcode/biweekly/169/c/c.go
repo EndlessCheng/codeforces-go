@@ -86,42 +86,29 @@ func longestSubarray3(nums []int) int {
 	return ans
 }
 
-func longestSubarray(nums []int) int {
+func longestSubarray(nums []int) (ans int) {
 	n := len(nums)
-	ans := min(n, 2)
-	for i := 1; i < n; {
-		if nums[i-1] > nums[i] {
+	preStart := 0
+	for i := 0; i < n; {
+		start := i
+		i++
+		for i < n && nums[i-1] <= nums[i] {
 			i++
-			continue
 		}
 
-		// 枚举 i-1 和 i 作为非递减子数组的前两项
-		start := i - 1
-		// 往右移动，直到 nums[i] 不满足非递减
-		for i++; i < n && nums[i-1] <= nums[i]; i++ {
+		// 当前非递减段为 [start, i-1]
+		// 上一非递减段为 [preStart, start-1]
+		// 如果上一段的倒数第二个数 <= 当前这段的第一个数，
+		// 或者上一段的倒数第一个数 <= 当前这段的第二个数，那么这两段可以拼起来
+		if i-start > 1 && start-preStart > 1 &&
+			(nums[start-2] <= nums[start] || nums[start-1] <= nums[start+1]) {
+			ans = max(ans, i-preStart)
+		} else {
+			// 否则，当前这段通过修改 nums[start-1] 或者 nums[i]，可以让长度再加一（但不能超过 n）
+			ans = max(ans, min(i-start+1, n))
 		}
 
-		// 现在 [start, i-1] 是非递减子数组
-		// 要想让子数组更长，要么改左边的 nums[start-1]，要么改右边的 nums[i] 或者 nums[i-1]
-
-		// 改 nums[start-1]
-		ans = max(ans, i-max(start-1, 0)) // 非递减子数组 [max(start-1,0), i-1]
-		// 继续往左延长的情况等同于上一段继续往右延长，无需重复计算
-
-		if i == n {
-			break
-		}
-
-		// 改 nums[i] 或者 nums[i-1]
-		if i < n-1 && (nums[i-1] <= nums[i+1] || nums[i-2] <= nums[i] && nums[i] <= nums[i+1]) { // 可以和 nums[i+1] 连起来
-			// 继续往右延长
-			j := i + 2
-			for ; j < n && nums[j-1] <= nums[j]; j++ {
-			}
-			ans = max(ans, j-start) // 非递减子数组 [start, j-1]
-		} else { // 子数组右端点最远只能到 i
-			ans = max(ans, i-start+1) // 非递减子数组 [start, i]
-		}
+		preStart = start
 	}
-	return ans
+	return
 }
