@@ -19,6 +19,8 @@ func calc(nums []int) []int {
 }
 
 func longestArithmetic1(nums []int) (ans int) {
+	nums = slices.Clone(nums)
+
 	n := len(nums)
 	pre := calc(nums)
 	ans = slices.Max(pre) + 1
@@ -56,39 +58,106 @@ func longestArithmetic1(nums []int) (ans int) {
 
 func longestArithmetic(nums []int) (ans int) {
 	n := len(nums)
-	for i := 1; ; {
-		// 枚举 i-1 和 i 作为等差子数组的前两项，且我们不改 nums[i-1] 和 nums[i]
+	preStart := 0
+	preEnd := -3
+	preD := 0
+	for i := 1; i < n; {
 		start := i - 1
 		d := nums[i] - nums[i-1]
-
-		// 往右移动，直到 nums[i] 不满足等差
-		for i++; i < n && nums[i]-nums[i-1] == d; i++ {
+		i++
+		for i < n && nums[i]-nums[i-1] == d {
+			i++
 		}
 
-		// 现在 [start, i-1] 是等差子数组
-		// 要想让子数组更长，要么改 nums[start-1]，要么改 nums[i]
-
-		// 改 nums[start-1]
-		if start >= 2 && nums[start]-nums[start-2] == d*2 { // 可以和 nums[start-2] 连起来
-			ans = max(ans, i-start+2) // 等差子数组 [start-2, i-1]
-			// 继续往左延长的情况等同于上一段继续往右延长，无需重复计算
-		} else { // 子数组左端点最远只能到 max(start-1,0)
-			ans = max(ans, i-max(start-1, 0)) // 等差子数组 [max(start-1,0), i-1]
-		}
-
-		if i == n {
-			return
-		}
-
-		// 改 nums[i]
-		if i < n-1 && nums[i+1]-nums[i-1] == d*2 { // 可以和 nums[i+1] 连起来
-			// 继续往右延长
-			j := i + 2
-			for ; j < n && nums[j]-nums[j-1] == d; j++ {
+		if preD == d && preEnd+2 == start && nums[start]-nums[preEnd] == d*2 {
+			// [preStart, start-2] 是等差子数组
+			// [start, i-1] 是等差子数组
+			// 改 nums[start-1]
+			ans = max(ans, i-preStart)
+		} else if start > 1 && nums[start]-nums[start-2] == d*2 {
+			if start > 2 && nums[start-2]-nums[start-3] == d {
+				// 通过修改 nums[start-1]，和 nums[start-2] nums[start-3] 连起来，子数组长度多三
+				ans = max(ans, i-start+3)
+			} else {
+				// 通过修改 nums[start-1]，和 nums[start-2] 连起来，子数组长度多二
+				ans = max(ans, i-start+2)
 			}
-			ans = max(ans, j-start) // 等差子数组 [start, j-1]
-		} else { // 子数组右端点最远只能到 i
-			ans = max(ans, i-start+1) // 等差子数组 [start, i]
+		} else if i < n-1 && nums[i+1]-nums[i-1] == d*2 {
+			// 通过修改 nums[i]，和 nums[i+1] 连起来，子数组长度多二
+			ans = max(ans, i-start+2)
+		} else {
+			// 通过修改 nums[start-1] 或者 nums[i]，子数组长度多一（但不能超过 n）
+			ans = max(ans, min(i-start+1, n))
+		}
+
+		// 记录至少有三个数的等差子数组
+		if i-start > 2 {
+			preStart = start
+			preEnd = i - 1
+			preD = d
 		}
 	}
+	return
+}
+
+func longestArithmeticDP(nums []int) int {
+	n := len(nums)
+	if n <= 3 {
+		return n
+	}
+	memo := make([][4]int, n)
+	for i := range memo {
+		memo[i] = [4]int{-1, -1, -1, -1}
+	}
+	var dfs func(int, int) int
+	dfs = func(i int, status int) int {
+		if memo[i][status] != -1 {
+			return memo[i][status]
+		}
+		res := 0
+		if status == 0 {
+			if i >= 1 {
+				res = 2
+				if i >= 2 && nums[i]-nums[i-1] == nums[i-1]-nums[i-2] {
+					res = max(res, 1+dfs(i-1, 0))
+				}
+			} else {
+				res = 1
+			}
+		} else if status == 1 {
+			if i >= 2 {
+				res = 3
+				dCurr := nums[i] - nums[i-1]
+				if nums[i-1]-nums[i-2] == dCurr {
+					res = max(res, 1+dfs(i-1, 1))
+				}
+				if i >= 3 && (nums[i-1]-nums[i-3])%2 == 0 && (nums[i-1]-nums[i-3])/2 == dCurr {
+					res = max(res, 1+dfs(i-1, 3))
+				}
+			}
+		} else if status == 2 {
+			if i >= 2 {
+				res = 1 + dfs(i-1, 0)
+			}
+		} else if status == 3 {
+			if i >= 2 {
+				if (nums[i]-nums[i-2])%2 == 0 {
+					res = 3
+					dMid := (nums[i] - nums[i-2]) / 2
+					if i >= 3 && nums[i-2]-nums[i-3] == dMid {
+						res = max(res, 2+dfs(i-2, 0))
+					}
+				}
+			}
+		}
+		memo[i][status] = res
+		return res
+	}
+	ans := 2
+	for i := 0; i < n; i++ {
+		for s := 0; s < 4; s++ {
+			ans = max(ans, dfs(i, s))
+		}
+	}
+	return ans
 }

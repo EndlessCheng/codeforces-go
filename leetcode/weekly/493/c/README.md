@@ -281,10 +281,9 @@ func longestArithmetic(nums []int) (ans int) {
 
 对于本题，$\textit{nums}$ 包含若干段等差子数组。修改等差子数组的中间元素是无意义的（值没变），所以修改操作只会发生在等差子数组的端点旁边。用分组循环找到等差子数组的端点。
 
-```py [sol-Python3]
-# 手写 max 更快
-max = lambda a, b: b if b > a else a
+### 写法一
 
+```py [sol-Python3]
 class Solution:
     def longestArithmetic(self, nums: List[int]) -> int:
         ans = 0
@@ -458,6 +457,202 @@ func longestArithmetic(nums []int) (ans int) {
 			ans = max(ans, i-start+1) // 等差子数组 [start, i]
 		}
 	}
+}
+```
+
+### 写法二
+
+记录上一个至少有三个数的等差子数组的左右端点和公差。
+
+如果当前等差子数组与上一个至少有三个数的等差子数组之间恰好隔了一个数 $x$，那么判断能否通过修改 $x$ 把这两段子数组拼起来。
+
+```py [sol-Python3]
+class Solution:
+    def longestArithmetic(self, nums: List[int]) -> int:
+        n = len(nums)
+        ans = pre_start = pre_d = 0
+        pre_end = -3
+
+        i = 1
+        while i < n:
+            start = i - 1
+            d = nums[i] - nums[i - 1]
+            i += 1
+            while i < n and nums[i] - nums[i - 1] == d:
+                i += 1
+
+            if pre_d == d and pre_end + 2 == start and nums[start] - nums[pre_end] == d * 2:
+                # [preStart, start-2] 是等差子数组
+                # [start, i-1] 是等差子数组
+                # 改 nums[start-1]
+                ans = max(ans, i - pre_start)
+            elif start > 1 and nums[start] - nums[start - 2] == d * 2:
+                if start > 2 and nums[start - 2] - nums[start - 3] == d:
+                    # 通过修改 nums[start-1]，和 nums[start-2] nums[start-3] 连起来，子数组长度多三
+                    ans = max(ans, i - start + 3)
+                else:
+                    # 通过修改 nums[start-1]，和 nums[start-2] 连起来，子数组长度多二
+                    ans = max(ans, i - start + 2)
+            elif i < n - 1 and nums[i + 1] - nums[i - 1] == d * 2:
+                # 通过修改 nums[i]，和 nums[i+1] 连起来，子数组长度多二
+                ans = max(ans, i - start + 2)
+            else:
+                # 通过修改 nums[start-1] 或者 nums[i]，子数组长度多一（但不能超过 n）
+                ans = max(ans, min(i - start + 1, n))
+
+            # 记录至少有三个数的等差子数组
+            if i - start > 2:
+                pre_start = start
+                pre_end = i - 1
+                pre_d = d
+
+        return ans
+```
+
+```java [sol-Java]
+class Solution {
+    public int longestArithmetic(int[] nums) {
+        int n = nums.length;
+        int preStart = 0;
+        int preEnd = -3;
+        int preD = 0;
+        int ans = 0;
+
+        for (int i = 1; i < n;) {
+            int start = i - 1;
+            int d = nums[i] - nums[i - 1];
+            i++;
+            while (i < n && nums[i] - nums[i - 1] == d) {
+                i++;
+            }
+
+            if (preD == d && preEnd + 2 == start && nums[start] - nums[preEnd] == d * 2) {
+                // [preStart, start-2] 是等差子数组
+                // [start, i-1] 是等差子数组
+                // 改 nums[start-1]
+                ans = Math.max(ans, i - preStart);
+            } else if (start > 1 && nums[start] - nums[start - 2] == d * 2) {
+                if (start > 2 && nums[start - 2] - nums[start - 3] == d) {
+                    // 通过修改 nums[start-1]，和 nums[start-2] nums[start-3] 连起来，子数组长度多三
+                    ans = Math.max(ans, i - start + 3);
+                } else {
+                    // 通过修改 nums[start-1]，和 nums[start-2] 连起来，子数组长度多二
+                    ans = Math.max(ans, i - start + 2);
+                }
+            } else if (i < n - 1 && nums[i + 1] - nums[i - 1] == d * 2) {
+                // 通过修改 nums[i]，和 nums[i+1] 连起来，子数组长度多二
+                ans = Math.max(ans, i - start + 2);
+            } else {
+                // 通过修改 nums[start-1] 或者 nums[i]，子数组长度多一（但不能超过 n）
+                ans = Math.max(ans, Math.min(i - start + 1, n));
+            }
+
+            // 记录至少有三个数的等差子数组
+            if (i - start > 2) {
+                preStart = start;
+                preEnd = i - 1;
+                preD = d;
+            }
+        }
+        return ans;
+    }
+}
+```
+
+```cpp [sol-C++]
+class Solution {
+public:
+    int longestArithmetic(vector<int>& nums) {
+        int n = nums.size();
+        int pre_start = 0;
+        int pre_end = -3;
+        int pre_d = 0;
+        int ans = 0;
+
+        for (int i = 1; i < n;) {
+            int start = i - 1;
+            int d = nums[i] - nums[i - 1];
+            i++;
+            while (i < n && nums[i] - nums[i - 1] == d) {
+                i++;
+            }
+
+            if (pre_d == d && pre_end + 2 == start && nums[start] - nums[pre_end] == d * 2) {
+                // [pre_start, start-2] 是等差子数组
+                // [start, i-1] 是等差子数组
+                // 改 nums[start-1]
+                ans = max(ans, i - pre_start);
+            } else if (start > 1 && nums[start] - nums[start - 2] == d * 2) {
+                if (start > 2 && nums[start - 2] - nums[start - 3] == d) {
+                    // 通过修改 nums[start-1]，和 nums[start-2] nums[start-3] 连起来，子数组长度多三
+                    ans = max(ans, i - start + 3);
+                } else {
+                    // 通过修改 nums[start-1]，和 nums[start-2] 连起来，子数组长度多二
+                    ans = max(ans, i - start + 2);
+                }
+            } else if (i < n - 1 && nums[i + 1] - nums[i - 1] == d * 2) {
+                // 通过修改 nums[i]，和 nums[i+1] 连起来，子数组长度多二
+                ans = max(ans, i - start + 2);
+            } else {
+                // 通过修改 nums[start-1] 或者 nums[i]，子数组长度多一（但不能超过 n）
+                ans = max(ans, min(i - start + 1, n));
+            }
+
+            // 记录至少有三个数的等差子数组
+            if (i - start > 2) {
+                pre_start = start;
+                pre_end = i - 1;
+                pre_d = d;
+            }
+        }
+        return ans;
+    }
+};
+```
+
+```go [sol-Go]
+func longestArithmetic(nums []int) (ans int) {
+	n := len(nums)
+	preStart := 0
+	preEnd := -3
+	preD := 0
+	for i := 1; i < n; {
+		start := i - 1
+		d := nums[i] - nums[i-1]
+		i++
+		for i < n && nums[i]-nums[i-1] == d {
+			i++
+		}
+
+		if preD == d && preEnd+2 == start && nums[start]-nums[preEnd] == d*2 {
+			// [preStart, start-2] 是等差子数组
+			// [start, i-1] 是等差子数组
+			// 改 nums[start-1]
+			ans = max(ans, i-preStart)
+		} else if start > 1 && nums[start]-nums[start-2] == d*2 {
+			if start > 2 && nums[start-2]-nums[start-3] == d {
+				// 通过修改 nums[start-1]，和 nums[start-2] nums[start-3] 连起来，子数组长度多三
+				ans = max(ans, i-start+3)
+			} else {
+				// 通过修改 nums[start-1]，和 nums[start-2] 连起来，子数组长度多二
+				ans = max(ans, i-start+2)
+			}
+		} else if i < n-1 && nums[i+1]-nums[i-1] == d*2 {
+			// 通过修改 nums[i]，和 nums[i+1] 连起来，子数组长度多二
+			ans = max(ans, i-start+2)
+		} else {
+			// 通过修改 nums[start-1] 或者 nums[i]，子数组长度多一（但不能超过 n）
+			ans = max(ans, min(i-start+1, n))
+		}
+
+		// 记录至少有三个数的等差子数组
+		if i-start > 2 {
+			preStart = start
+			preEnd = i - 1
+			preD = d
+		}
+	}
+	return
 }
 ```
 
