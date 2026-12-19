@@ -542,6 +542,7 @@ https://www.luogu.com.cn/problem/P5329
 https://codeforces.com/problemset/problem/2049/A  800
 https://codeforces.com/problemset/problem/1333/A 1000
 https://codeforces.com/problemset/problem/1632/B 1000 位运算 XOR
+https://codeforces.com/problemset/problem/2278/C 1000
 https://codeforces.com/problemset/problem/1637/B 1100
 https://codeforces.com/problemset/problem/1708/B 1100
 https://codeforces.com/problemset/problem/2044/D 1100
