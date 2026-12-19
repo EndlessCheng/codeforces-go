@@ -51,6 +51,7 @@ https://leetcode.com/discuss/interview-question/3685049/25-variations-of-Two-sum
 https://codeforces.com/problemset/problem/2259/C 1000
 https://codeforces.com/problemset/problem/1270/B 1200 式子变形 或者 脑筋急转弯
 https://codeforces.com/problemset/problem/1420/B 1200
+https://codeforces.com/problemset/problem/1922/B 1200
 https://atcoder.jp/contests/abc433/tasks/abc433_d 1280 ~CF
 https://codeforces.com/problemset/problem/318/B 1300 子串
 https://codeforces.com/problemset/problem/1931/D 1300 pair
@@ -318,17 +319,7 @@ https://codeforces.com/problemset/problem/1626/D 2100
 https://codeforces.com/problemset/problem/339/E 2700
 
 贪心（证明算法的正确性比算法难）
-经典模型 LC881. 救生艇 https://leetcode.cn/problems/boats-to-save-people/
-- https://codeforces.com/problemset/problem/604/B 1400
-- https://codeforces.com/problemset/problem/1690/E 1500
-- https://codeforces.com/problemset/problem/1765/D 1700
-- https://www.lanqiao.cn/problems/4174/learning/?contest_id=135
-LC2350. 不可能得到的最短骰子序列 https://leetcode.cn/problems/shortest-impossible-sequence-of-rolls/
-- https://codeforces.com/problemset/problem/1924/A 1500 输出方案
-LC1686. 石子游戏 VI https://leetcode.cn/problems/stone-game-vi/
-- https://codeforces.com/contest/1914/problem/E2 1400
-LC659. 分割数组为连续子序列 https://leetcode.cn/problems/split-array-into-consecutive-subsequences/ 证明：尽量避免新建短的子序列
-LC2193. 得到回文串的最少操作次数 https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/ 好题！可以做到 O(nlogn)
+https://codeforces.com/problemset/problem/2248/B 1000
 https://codeforces.com/problemset/problem/1550/B 1000
 https://codeforces.com/problemset/problem/1920/B 1100
 https://codeforces.com/problemset/problem/1993/B 1100
@@ -363,6 +354,7 @@ https://codeforces.com/problemset/problem/1691/C 1400
 https://codeforces.com/problemset/problem/1735/C 1400 字典序最小
 https://codeforces.com/problemset/problem/1895/C 1400
 https://codeforces.com/problemset/problem/1896/C 1400
+https://codeforces.com/problemset/problem/1914/E2 1400 LC1686. 石子游戏 VI https://leetcode.cn/problems/stone-game-vi/
 https://codeforces.com/problemset/problem/1989/C 1400
 https://codeforces.com/problemset/problem/2152/C 1400
 https://codeforces.com/problemset/problem/864/D 1500
@@ -370,7 +362,7 @@ https://codeforces.com/problemset/problem/985/C 1500
 https://codeforces.com/problemset/problem/1659/C 1500
 https://codeforces.com/problemset/problem/1759/E 1500
 https://codeforces.com/problemset/problem/1873/G 1500
-https://codeforces.com/problemset/problem/1924/A 1500
+https://codeforces.com/problemset/problem/1924/A 1500 LC2350. 不可能得到的最短骰子序列 https://leetcode.cn/problems/shortest-impossible-sequence-of-rolls/
 https://codeforces.com/problemset/problem/2121/E 1500
 https://codeforces.com/problemset/problem/913/C 1600
 https://codeforces.com/problemset/problem/1082/C 1600
@@ -396,6 +388,15 @@ https://atcoder.jp/contests/arc147/tasks/arc147_e
 https://www.luogu.com.cn/problem/P1016
 https://www.luogu.com.cn/problem/P2127
 https://www.luogu.com.cn/problem/UVA11384 https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=8&category=25&page=show_problem&problem=2379
+LC659. 分割数组为连续子序列 https://leetcode.cn/problems/split-array-into-consecutive-subsequences/ 证明：尽量避免新建短的子序列
+LC2193. 得到回文串的最少操作次数 https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/ 好题！可以做到 O(nlogn)
+
+救生艇模型 
+LC881 https://leetcode.cn/problems/boats-to-save-people/
+https://codeforces.com/problemset/problem/604/B 1400
+https://codeforces.com/problemset/problem/1690/E 1500
+https://codeforces.com/problemset/problem/1765/D 1700
+https://www.lanqiao.cn/problems/4174/learning/?contest_id=135
 
 区间贪心
 LC2589 https://leetcode.cn/problems/minimum-time-to-complete-all-tasks/ 区间选点问题
@@ -508,6 +509,7 @@ https://codeforces.com/problemset/problem/1077/C 1300
 https://codeforces.com/problemset/problem/1364/B 1300
 https://codeforces.com/problemset/problem/1844/C 1300 假设答案是某些数之和，经过什么样的操作可以得到这些数？
 https://codeforces.com/problemset/problem/1991/C 1300
+https://codeforces.com/problemset/problem/2276/D 1400 分类讨论
 https://codeforces.com/problemset/problem/1753/A2 1500
 https://codeforces.com/problemset/problem/1765/K 1500
 https://codeforces.com/problemset/problem/1990/C 1500
@@ -747,6 +749,7 @@ https://codeforces.com/problemset/problem/862/A   1000
 https://codeforces.com/problemset/problem/1550/B  1000
 https://codeforces.com/problemset/problem/1931/C  1000
 https://codeforces.com/problemset/problem/2039/B  1000
+https://codeforces.com/problemset/problem/2278/C  1000
 https://codeforces.com/problemset/problem/2043/B  1100
 https://codeforces.com/problemset/problem/2162/C  1100
 https://codeforces.com/problemset/problem/2247/C  1100
@@ -770,6 +773,7 @@ https://codeforces.com/problemset/problem/1292/A  1400 也有简单写法
 https://codeforces.com/problemset/problem/1605/C  1400
 https://codeforces.com/problemset/problem/1989/C  1400
 https://codeforces.com/problemset/problem/2110/C  1400
+https://codeforces.com/problemset/problem/2276/D  1400 结论
 https://atcoder.jp/contests/abc413/tasks/abc413_d 1424 ~CF
 https://codeforces.com/problemset/problem/115/B   1500
 https://codeforces.com/problemset/problem/960/B   1500
@@ -808,6 +812,7 @@ https://codeforces.com/problemset/problem/1763/C  2000
 https://codeforces.com/problemset/problem/1951/E  2000 把 s 划分成若干段，使得每一段都不是回文串
 https://codeforces.com/problemset/problem/1978/E  2000
 https://codeforces.com/problemset/problem/2051/F  2000
+https://codeforces.com/problemset/problem/2154/C2 2000 a[i]++ 使得存在不互质的两数的最小总花费
 https://codeforces.com/problemset/problem/1811/F  2100
 https://codeforces.com/problemset/problem/2127/E  2100
 https://codeforces.com/problemset/problem/659/G   2300
@@ -866,6 +871,7 @@ LC2763 https://leetcode.cn/problems/sum-of-imbalance-numbers-of-all-subarrays/
 更多贡献法题目，见 monotone_stack.go
 https://codeforces.com/problemset/problem/385/B 1200 做到 O(n)
 https://codeforces.com/problemset/problem/2019/B 1200
+https://codeforces.com/problemset/problem/2254/C2 1200 只用一个 for 循环解决
 https://codeforces.com/problemset/problem/1648/A 1400
 https://codeforces.com/problemset/problem/1691/C 1400
 https://codeforces.com/problemset/problem/2000/E 1400
@@ -1477,6 +1483,15 @@ func _() {
 			return s1 + s2
 		}
 
+		// 反向问题：已知 distanceSum 的返回值，倒推 target 的所有可能值
+		// 首先对于每个 i，计算出 a[i] 到所有元素的距离和
+		// todo https://atcoder.jp/contests/abc366/tasks/abc366_e
+		targetFromDistanceSum := func(ds int) []int {
+			// 二分两次  \  /
+			panic(-1)
+		}
+		_ = targetFromDistanceSum
+
 		// 返回下标在左闭右开区间 [left,right) 内的所有 a[i] 到 target 的距离之和
 		// ！需要保证 a 是有序的
 		// LC2968 https://leetcode.cn/problems/apply-operations-to-maximize-frequency-score/
@@ -1609,6 +1624,11 @@ func _() {
 		pre := func(p int) int { return sum[_n]*(p/_n) + sum[p%_n] }
 		// [l,r)
 		query := func(l, r int) int { return pre(r) - pre(l) }
+
+		// todo 求下标在 [l,r) 范围内，并且下标模 md 同余于 rem 的所有元素之和
+		//query2 := func(l, r, rem int) int {
+		//
+		//}
 
 		_ = query
 	}
