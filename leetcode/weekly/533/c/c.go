@@ -44,7 +44,7 @@ func countGoodArrays(nums []int) (ans int) {
 			f[j] = (pre + f[j] + f[j+1]) % mod
 			pre = tmp
 		}
-		clear(f[x+1:])
+		clear(f[x+1:]) // 上界可以优化为 nums[i-1]
 	}
 
 	for _, v := range f[1 : nums[len(nums)-1]+1] {

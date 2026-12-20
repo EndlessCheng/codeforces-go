@@ -16,7 +16,7 @@ $$
 
 答案为 $\displaystyle\sum_{j=1}^{\textit{nums}[n-1]} f[n-1][j]$。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1CvUWzjEDw/?t=3m26s)，欢迎点赞关注~
 
 ## 优化前
 
@@ -174,7 +174,9 @@ class Solution {
                 f[j] = (int) (((long) pre + f[j] + f[j + 1]) % MOD);
                 pre = tmp;
             }
-            Arrays.fill(f, x + 1, f.length, 0);
+            if (x < nums[i - 1]) {
+                Arrays.fill(f, x + 1, nums[i - 1] + 1, 0);
+            }
         }
 
         long ans = 0;
@@ -197,14 +199,17 @@ public:
             f[i] = 1;
         }
 
-        for (int x : nums | views::drop(1)) {
+        for (int i = 1; i < nums.size(); i++) {
+            int x = nums[i];
             int pre = 0; // f[i-1][j]
             for (int j = 1; j <= x; j++) {
                 int tmp = f[j];
                 f[j] = (1LL * pre + f[j] + f[j + 1]) % MOD;
                 pre = tmp;
             }
-            fill(f.begin() + x + 1, f.end(), 0);
+            if (x < nums[i - 1]) {
+                fill(f.begin() + x + 1, f.begin() + nums[i - 1] + 1, 0);
+            }
         }
 
         return reduce(f.begin() + 1, f.begin() + nums.back() + 1, 0LL) % MOD;
