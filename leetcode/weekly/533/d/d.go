@@ -42,17 +42,17 @@ func (t seg) findFirst(node, l, r, ql, qr, target int) int {
 	return i
 }
 
-// 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 -1
+// 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 ql-1
 func (t seg) findLast(node, l, r, ql, qr, target int) int {
 	if l > qr || r < ql || t[node] < target {
-		return -1
+		return ql - 1
 	}
 	if l == r {
 		return l
 	}
 	m := (l + r) >> 1
 	i := t.findLast(node*2+1, m+1, r, ql, qr, target)
-	if i < 0 {
+	if i < ql {
 		i = t.findLast(node*2, l, m, ql, qr, target)
 	}
 	return i
@@ -84,8 +84,8 @@ func extremumRatioSum(nums []int) int64 {
 		l, r := left[i], right[i]
 		for y := x * 2; y <= mx; y += x {
 			// 找到左右两侧最近的 >= y 的位置
-			p := max(l, t.findLast(1, 0, n-1, 0, i, y))
-			q := min(r, t.findFirst(1, 0, n-1, i, n-1, y))
+			p := t.findLast(1, 0, n-1, l+1, i, y)
+			q := t.findFirst(1, 0, n-1, i, r-1, y)
 			// 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
 			ans -= (i - p) * (q - i)
 		}

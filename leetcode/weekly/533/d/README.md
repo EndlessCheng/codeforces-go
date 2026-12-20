@@ -5,16 +5,20 @@
 
 ## 横看成岭侧成峰
 
-一个最小值为 $\textit{mn}$，最大值为 $\textit{mx}$ 的子数组 $A$，对答案的贡献为 $k = \left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$。这可以拆分为 $k$ 种情况：
+一个最小值为 $\textit{mn}$，最大值为 $\textit{mx}$ 的子数组 $A$，对答案的贡献为 $k = \left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$。这可以拆分为 $k$ 类：
 
 - $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $\textit{mn}$ 的子数组。
 - $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $2\cdot \textit{mn}$ 的子数组。
 - $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $3\cdot \textit{mn}$ 的子数组。
 - ……
 - $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $k\cdot \textit{mn}$ 的子数组。
-- 每种情况 $A$ 都贡献了 $1$，一共贡献 $k$。
+- 每类都贡献了 $1$，一共贡献 $k$。
 
-于是，枚举 $x = \textit{nums}[i]$ 作为子数组的最小值，枚举 $x,2x,3x,\ldots$ 作为子数组最大值的下界，求出对应的子数组个数，加到答案中。
+问题等价于：
+
+- 计算每一类的子数组的个数。
+
+枚举 $x = \textit{nums}[i]$ 作为子数组的最小值，枚举 $x,2x,3x,\ldots$ 作为子数组最大值的下界，求出对应的子数组个数，加到答案中。
 
 由于 $\textit{nums}$ 所有元素互不相同，由调和级数可知，我们只会枚举 $\mathcal{O}(U\log n)$ 次，其中 $U=\max(\textit{nums})$。
 
@@ -41,18 +45,18 @@ $$
 
 - $\textit{left}[i]$ 是 $\textit{nums}[i]$ 左侧小于 $\textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $-1$。这可以用**单调栈**求出。
 - $\textit{right}[i]$ 是 $\textit{nums}[i]$ 右侧小于 $\textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $n$。这可以用**单调栈**求出。
-- $p[i]$ 是 $\textit{nums}[i]$ 左侧 $\ge k\cdot \textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $-1$。这可以用**线段树二分**求出（也可以用 ST 表 + 二分）。
-- $q[i]$ 是 $\textit{nums}[i]$ 右侧 $\ge k\cdot \textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $n$。这可以用**线段树二分**求出。
+- $p[i]$ 是在 $[\textit{left}[i]+1, i]$ 中的 $\ge k\cdot \textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $\textit{left}[i]$。这可以用**线段树二分**求出（也可以用 ST 表 + 二分）。
+- $q[i]$ 是在 $[i,\textit{right}[i]-1]$ 中的 $\ge k\cdot \textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $\textit{right}[i]$。这可以用**线段树二分**求出。
 
 那么满足 $\textit{mx} < k\cdot \textit{mn}$ 的子数组：
 
-- 左端点的范围为 $[\max(\textit{left}[i],p[i]) + 1, i]$。
-- 右端点的范围为 $[i, \min(\textit{right}[i],q[i]) - 1]$。
+- 左端点的范围为 $[p[i] + 1, i]$。
+- 右端点的范围为 $[i, q[i] - 1]$。
 
 根据乘法原理，满足 $\textit{mx} < k\cdot \textit{mn}$ 的子数组的个数为
 
 $$
-(i - \max(\textit{left}[i],p[i]))\cdot(\min(\textit{right}[i],q[i]) - i)
+(i - p[i])\cdot(q[i] - i)
 $$
 
 **优化**：当 $k\cdot \textit{nums}[i] > U$ 时，可以跳出内层循环，对于剩下的 $k$，$\textit{mx} < k\cdot \textit{mn}$ 恒成立，这样的子数组的个数为
@@ -62,6 +66,76 @@ $$
 $$
 
 周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+
+```py [sol-Python3]
+class SegmentTree:
+    def __init__(self, nums: list[int]):
+        n = len(nums)
+        self.t = [0] * (2 << (n - 1).bit_length())
+        self._build(nums, 1, 0, n - 1)
+
+    def _build(self, nums: list[int], node: int, l: int, r: int) -> None:
+        if l == r:
+            self.t[node] = nums[l]
+            return
+        m = (l + r) >> 1
+        self._build(nums, node * 2, l, m)
+        self._build(nums, node * 2 + 1, m + 1, r)
+        self.t[node] = max(self.t[node * 2], self.t[node * 2 + 1])
+
+    # 查询 [ql, qr] 内第一个大于等于 target 的元素下标，不存在时返回 qr+1
+    def find_first(self, node: int, l: int, r: int, ql: int, qr: int, target: int) -> int:
+        if l > qr or r < ql or self.t[node] < target:
+            return qr + 1
+        if l == r:
+            return l
+        m = (l + r) >> 1
+        i = self.find_first(node * 2, l, m, ql, qr, target)
+        if i > qr:
+            i = self.find_first(node * 2 + 1, m + 1, r, ql, qr, target)
+        return i
+
+    # 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 ql-1
+    def find_last(self, node: int, l: int, r: int, ql: int, qr: int, target: int) -> int:
+        if l > qr or r < ql or self.t[node] < target:
+            return ql - 1
+        if l == r:
+            return l
+        m = (l + r) >> 1
+        i = self.find_last(node * 2 + 1, m + 1, r, ql, qr, target)
+        if i < ql:
+            i = self.find_last(node * 2, l, m, ql, qr, target)
+        return i
+
+
+class Solution:
+    def extremumRatioSum(self, nums: list[int]) -> int:
+        n = len(nums)
+        # 对每个 i，求出左右两侧最近的小于 nums[i] 的数的下标
+        # 左侧若不存在则为 -1，右侧若不存在则为 n
+        left = [-1] * n
+        right = [n] * n
+        st = [-1]  # 哨兵
+        for i, x in enumerate(nums):
+            while len(st) > 1 and nums[st[-1]] >= x:
+                right[st.pop()] = i
+            left[i] = st[-1]
+            st.append(i)
+
+        t = SegmentTree(nums)
+        mx = max(nums)
+        ans = n * (n + 1) // 2 * mx
+        for i, (x, l, r) in enumerate(zip(nums, left, right)):
+            for y in range(x * 2, mx + 1, x):
+                # 找到左右两侧最近的 >= y 的位置
+                p = t.find_last(1, 0, n - 1, l + 1, i, y)
+                q = t.find_first(1, 0, n - 1, i, r - 1, y)
+                # 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
+                ans -= (i - p) * (q - i)
+            # 对于 k > mx/x 的情况，这些子数组都不合法
+            ans -= (i - l) * (r - i) * (mx - mx // x)
+        return ans
+```
 
 ```java [sol-Java]
 class SegmentTree {
@@ -100,17 +174,17 @@ class SegmentTree {
         return i;
     }
 
-    // 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 -1
+    // 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 ql-1
     public int findLast(int node, int l, int r, int ql, int qr, int target) {
         if (l > qr || r < ql || t[node] < target) {
-            return -1;
+            return ql - 1;
         }
         if (l == r) {
             return l;
         }
         int m = (l + r) >> 1;
         int i = findLast(node * 2 + 1, m + 1, r, ql, qr, target);
-        if (i < 0) {
+        if (i < ql) {
             i = findLast(node * 2, l, m, ql, qr, target);
         }
         return i;
@@ -146,8 +220,8 @@ class Solution {
             int r = right[i];
             for (int y = x * 2; y <= mx; y += x) {
                 // 找到左右两侧最近的 >= y 的位置
-                int p = Math.max(l, t.findLast(1, 0, n - 1, 0, i, y));
-                int q = Math.min(r, t.findFirst(1, 0, n - 1, i, n - 1, y));
+                int p = t.findLast(1, 0, n - 1, l + 1, i, y);
+                int q = t.findFirst(1, 0, n - 1, i, r - 1, y);
                 // 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
                 ans -= (long) (i - p) * (q - i);
             }
@@ -197,17 +271,17 @@ public:
         return i;
     }
 
-    // 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 -1
+    // 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 ql-1
     int find_last(int node, int l, int r, int ql, int qr, int target) {
         if (l > qr || r < ql || t[node] < target) {
-            return -1;
+            return ql - 1;
         }
         if (l == r) {
             return l;
         }
         int m = (l + r) >> 1;
         int i = find_last(node * 2 + 1, m + 1, r, ql, qr, target);
-        if (i < 0) {
+        if (i < ql) {
             i = find_last(node * 2, l, m, ql, qr, target);
         }
         return i;
@@ -239,8 +313,8 @@ public:
             int x = nums[i], l = left[i], r = right[i];
             for (int y = x * 2; y <= mx; y += x) {
                 // 找到左右两侧最近的 >= y 的位置
-                int p = max(l, t.find_last(1, 0, n - 1, 0, i, y));
-                int q = min(r, t.find_first(1, 0, n - 1, i, n - 1, y));
+                int p = t.find_last(1, 0, n - 1, l + 1, i, y);
+                int q = t.find_first(1, 0, n - 1, i, r - 1, y);
                 // 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
                 ans -= 1LL * (i - p) * (q - i);
             }
@@ -289,17 +363,17 @@ func (t seg) findFirst(node, l, r, ql, qr, target int) int {
 	return i
 }
 
-// 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 -1
+// 查询 [ql, qr] 内最后一个大于等于 target 的元素下标，不存在时返回 ql-1
 func (t seg) findLast(node, l, r, ql, qr, target int) int {
 	if l > qr || r < ql || t[node] < target {
-		return -1
+		return ql - 1
 	}
 	if l == r {
 		return l
 	}
 	m := (l + r) >> 1
 	i := t.findLast(node*2+1, m+1, r, ql, qr, target)
-	if i < 0 {
+	if i < ql {
 		i = t.findLast(node*2, l, m, ql, qr, target)
 	}
 	return i
@@ -331,8 +405,8 @@ func extremumRatioSum(nums []int) int64 {
 		l, r := left[i], right[i]
 		for y := x * 2; y <= mx; y += x {
 			// 找到左右两侧最近的 >= y 的位置
-			p := max(l, t.findLast(1, 0, n-1, 0, i, y))
-			q := min(r, t.findFirst(1, 0, n-1, i, n-1, y))
+			p := t.findLast(1, 0, n-1, l+1, i, y)
+			q := t.findFirst(1, 0, n-1, i, r-1, y)
 			// 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
 			ans -= (i - p) * (q - i)
 		}
