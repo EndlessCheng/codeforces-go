@@ -18,11 +18,11 @@
 
 - 计算每一类的子数组的个数。
 
-枚举 $x = \textit{nums}[i]$ 作为子数组的最小值，枚举 $x,2x,3x,\ldots$ 作为子数组最大值的下界，求出对应的子数组个数，加到答案中。
+类似 907 题，我们可以枚举 $x = \textit{nums}[i]$ 作为子数组的最小值，枚举 $x,2x,3x,\ldots$ 作为子数组最大值的下界，求出对应的子数组个数，加到答案中。
 
 由于 $\textit{nums}$ 所有元素互不相同，由调和级数可知，我们只会枚举 $\mathcal{O}(U\log n)$ 次，其中 $U=\max(\textit{nums})$。
 
-## 具体思路
+## 公式
 
 设 $U=\max(\textit{nums})$，根据上面的讨论，答案为
 
@@ -41,28 +41,32 @@ $$
 
 注意 $k=1$ 时 $\textit{mx}\ge \textit{mn}$ 恒成立，所以上式从 $k=2$ 开始。
 
+## 具体求法
+
+遍历 $\textit{nums}$，设 $x = \textit{nums}[i]$ 是子数组的最小值，枚举 $k$，把 $kx$ 作为子数组最大值的下界。
+
 定义：
 
-- $\textit{left}[i]$ 是 $\textit{nums}[i]$ 左侧小于 $\textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $-1$。这可以用**单调栈**求出。
-- $\textit{right}[i]$ 是 $\textit{nums}[i]$ 右侧小于 $\textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $n$。这可以用**单调栈**求出。
-- $p[i]$ 是在 $[\textit{left}[i]+1, i]$ 中的 $\ge k\cdot \textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $\textit{left}[i]$。这可以用**线段树二分**求出（也可以用 ST 表 + 二分）。
-- $q[i]$ 是在 $[i,\textit{right}[i]-1]$ 中的 $\ge k\cdot \textit{nums}[i]$ 的最近元素的下标。如果不存在则为 $\textit{right}[i]$。这可以用**线段树二分**求出。
+- $\textit{left}[i]$ 是 $x$ 左侧小于 $x$ 的最近元素的下标。如果不存在则为 $-1$。这可以用**单调栈**求出。
+- $\textit{right}[i]$ 是 $x$ 右侧小于 $x$ 的最近元素的下标。如果不存在则为 $n$。这可以用**单调栈**求出。
+- $p[i]$ 是在 $[\textit{left}[i]+1, i]$ 中的 $\ge kx$ 的最近元素的下标。如果不存在则为 $\textit{left}[i]$。这可以用**线段树二分**求出（也可以用 ST 表 + 二分）。
+- $q[i]$ 是在 $[i,\textit{right}[i]-1]$ 中的 $\ge kx$ 的最近元素的下标。如果不存在则为 $\textit{right}[i]$。这可以用**线段树二分**求出。
 
-那么满足 $\textit{mx} < k\cdot \textit{mn}$ 的子数组：
+那么包含 $x$ 的最大值小于 $kx$ 的子数组：
 
 - 左端点的范围为 $[p[i] + 1, i]$。
 - 右端点的范围为 $[i, q[i] - 1]$。
 
-根据乘法原理，满足 $\textit{mx} < k\cdot \textit{mn}$ 的子数组的个数为
+根据乘法原理，这样的子数组的个数为
 
 $$
 (i - p[i])\cdot(q[i] - i)
 $$
 
-**优化**：当 $k\cdot \textit{nums}[i] > U$ 时，可以跳出内层循环，对于剩下的 $k$，$\textit{mx} < k\cdot \textit{mn}$ 恒成立，这样的子数组的个数为
+**优化**：当 $kx > U$ 时，可以跳出内层循环，因为对于剩下的 $k$，$\textit{mx} < kx$ 恒成立。这种包含 $x$ 的子数组的个数为
 
 $$
-(i - \textit{left}[i])\cdot(\textit{right}[i] - i)\cdot(U - \lfloor U/\textit{nums}[i] \rfloor)
+(i - \textit{left}[i])\cdot(\textit{right}[i] - i)\cdot(U - \lfloor U/x \rfloor)
 $$
 
 周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
