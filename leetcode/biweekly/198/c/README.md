@@ -343,7 +343,7 @@ public:
     long long maxScore(vector<vector<int>>& events, vector<vector<int>>& transitionCost, vector<int>& decay) {
         int n = events.size();
         vector<array<long long, 3>> s(n + 1), f(n);
-        array<deque<vec>, 3> qs;
+        deque<vec> qs[3]{};
 
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < 3; j++) {
@@ -372,7 +372,7 @@ public:
                     q.pop_front();
                 }
 
-                f[i][j] = s[i + 1][j] - d * i * (i + 1) / 2 + dot(p, q.front());
+                f[i][j] = s[i + 1][j] - d * i * (i + 1) / 2 + dot(p, q[0]);
             }
         }
 
