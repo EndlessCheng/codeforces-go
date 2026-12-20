@@ -4,6 +4,13 @@ import "math"
 
 // https://space.bilibili.com/206214
 func extremumRatioSum(nums []int) (ans float64) {
+	m := (len(nums) + 3) / 2
+	rMax := make([]int, m)
+	rMin := make([]int, m)
+	sumMax := make([]int, m)
+	sumMin := make([]float64, m)
+	sumMaxMin := make([]float64, m)
+
 	var solve func(int, int)
 	solve = func(l, r int) {
 		if l == r {
@@ -17,11 +24,6 @@ func extremumRatioSum(nums []int) (ans float64) {
 
 		// 预处理右半的前缀最大值、前缀最小值、三个前缀和
 		size := r - mid
-		rMax := make([]int, size+1)
-		rMin := make([]int, size+1)
-		sumMax := make([]int, size+1)
-		sumMin := make([]float64, size+1)
-		sumMaxMin := make([]float64, size+1)
 		mx, mn := 0, math.MaxInt
 		for i := 1; i <= size; i++ {
 			x := nums[mid+i]
