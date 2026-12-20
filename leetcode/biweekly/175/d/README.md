@@ -237,7 +237,7 @@ public:
                     head++;
                 }
 
-                vec v{s, f[i] + s * s - s};
+                vec v = {s, f[i] + s * s - s};
                 f[i] = dot(p, q[head]) + s * s + s;
 
                 while (tail - head > 1 && det(sub(q[tail - 1], q[tail - 2]), sub(v, q[tail - 1])) <= 0) {
