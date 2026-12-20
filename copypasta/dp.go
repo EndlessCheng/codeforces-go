@@ -40,6 +40,7 @@ LC2369 https://leetcode.cn/problems/check-if-there-is-a-valid-partition-for-the-
 - 变形：改成环形数组要怎么做
 - 相似题目 https://codeforces.com/problemset/problem/1624/E 2000
 https://codeforces.com/problemset/problem/1987/C 1200
+https://codeforces.com/problemset/problem/2193/E 1300 刷表法
 https://codeforces.com/problemset/problem/1547/E 1500 两次扫描
 https://codeforces.com/problemset/problem/1881/E 1500
 https://codeforces.com/problemset/problem/1741/E 1600
@@ -66,6 +67,7 @@ https://codeforces.com/problemset/problem/2027/D1 1700
 https://codeforces.com/problemset/problem/2145/D 1800 构造
 https://codeforces.com/problemset/problem/404/D 1900
 https://codeforces.com/problemset/problem/1920/E 2000
+https://codeforces.com/problemset/problem/2183/E 2100
 https://codeforces.com/problemset/problem/1303/E 2200 状态设计 经典题
 https://codeforces.com/problemset/problem/2027/D2 2200 在 DP 数组上滑窗
 https://codeforces.com/problemset/problem/2045/H 2200
@@ -659,6 +661,7 @@ func _(abs func(int) int) {
 	// https://codeforces.com/problemset/problem/13/C 2200
 	// - https://www.luogu.com.cn/problem/P4597 数据加强版
 	// - LC2263 https://leetcode.cn/problems/make-array-non-decreasing-or-non-increasing/
+	// - 前后缀分解 https://leetcode.cn/problems/minimum-operations-to-make-mountain-array-i/
 	// https://codeforces.com/problemset/problem/713/C 2300 严格单调递增 https://codeforces.com/blog/entry/47094?#comment-315161
 	//     这道题做了一个 a[i]-=i 的操作（i 从 1 开始），把严格单调递增变成了非降的情况，从而可以应用该算法
 	//     这一技巧的原理是，对于整数来说，单调递增的最小情况是 y=x+C，减去这一函数，就得到了非降序列的最小情况 y=C
@@ -2885,7 +2888,7 @@ func _(abs func(int) int) {
 	}
 
 	// 高维前缀和 SOS DP (Sum over Subsets)
-	// 给一个全集 U，对 U 的所有子集 S，计算 S 的所有子集 T 之和（这个「和」不一定是加法，可以是其它的满足合并性质的统计量，例如 max 等）
+	// 给一个全集 U，对 U 的所有子集 S，计算 S 的所有子集 T 之和（这个「和」不一定是加法，可以是其它的满足合并性质的统计量，例如 max、是否存在 等）
 	// 特别地，对于计算个数的问题，我们可以对每个子集 S，计算有多少个子集 T 包含于 S（如 CF383E）
 	// 核心思路：把 S 的所有子集按照最高位是否为 1 分成两组，每组内部再按照次高位是否为 1 分成两组，依此类推
 	// 【讲解】https://leetcode.cn/problems/maximum-product-of-two-integers-with-no-common-bits/solution/mo-ban-gao-wei-qian-zhui-he-sos-dppython-78fz/
@@ -3936,12 +3939,15 @@ func _(abs func(int) int) {
 		f := make([]int, len(a))
 		q := []vec{{b[0], f[0]}}      // j=0 单独算
 		for i := 1; i < len(a); i++ { // a 一般是个前缀和数组，长为 n+1
-			pi := vec{a[i], k[i]} // 和 i 相关的量写这里，没有就是 1
+			pi := vec{a[i], k[i]} // 和 i 相关的量写这里，没有就是 1（一般就是 vec{i, 1}）
 			// ！如果是转移方程是求 max，把 < 改成 >，即第一个下坡
 			j := sort.Search(len(q)-1, func(j int) bool { return pi.dot(q[j]) < pi.dot(q[j+1]) })
+
 			// 如果 a[i] 是递减的，二分可以改成双指针（否则只能二分）
 			// 对于求 max 的题目，如果 a[i] 是递增的，二分可以改成双指针（否则只能二分）  >= 改成 <=
-			// for len(q) > 1 && pi.dot(q[0]) >= pi.dot(q[1]) { q = q[1:] }; f[i] = pi.dot(q[0]) + C
+			// for len(q) > 1 && pi.dot(q[0]) >= pi.dot(q[1]) { q = q[1:] }
+			// f[i] = pi.dot(q[0]) + C
+			// 写这里是因为转移来源是 [0,i-1] 不包含 i。如果包含 i，流程为：1. 右边入队；2. 左边出队；3. 计算 f[i]。
 			f[i] = pi.dot(q[j]) + C
 
 			vj := vec{b[i], f[i]} // 和 j 相关的量写这里！需要保证 b[j] 是递增的！
