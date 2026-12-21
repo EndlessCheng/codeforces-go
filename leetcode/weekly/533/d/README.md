@@ -1088,6 +1088,16 @@ func extremumRatioSum(nums []int) int64 {
 - 时间复杂度：$\mathcal{O}(U\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums})$。在启发式合并中，每个小区间的元素合并后，所在区间的长度至少翻倍，由于区间长度至多 $\mathcal{O}(n)$，所以至多翻倍 $\mathcal{O}(\log n)$ 次，所以所有合并的循环次数之和为 $\mathcal{O}(n\log n)$。同方法一，处理 $\textit{todo}$ 的二重循环的循环次数为 $\mathcal{O}(U\log n)$。由于所有元素互不相同，所以 $n\le U$，所以时间复杂度为 $\mathcal{O}(n\log n + U\log n) = \mathcal{O}(U\log n)$。
 - 空间复杂度：$\mathcal{O}(U)$。
 
+## 变形题
+
+如果 $\textit{nums}$ 有重复元素呢？
+
+对于一个固定的 $\textit{mx}$，极值比 $\left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$ 只有 $\mathcal{O}(\sqrt \textit{mx})$ 个不同的值。
+
+导致 $\left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$ 相同的 $\textit{mn}$ 是一个连续的范围 $[a,b]$，这等价于 $\textit{mn}\ge a$ 的子数组个数减去 $\textit{mn} \ge b+1$ 的子数组个数（最大值都是 $\textit{mx}$）。
+
+外层循环枚举 $\textit{mx} = \textit{nums}[i]$，内层循环用 [数论分块](https://oi-wiki.org/math/number-theory/sqrt-decomposition/) 枚举 $\textit{mn}$ 的下界，只需枚举 $\mathcal{O}(\sqrt U)$ 个不同的下界。一共枚举 $\mathcal{O}(n\sqrt U)$ 次。
+
 ## 专题训练
 
 1. 单调栈题单的「**三、贡献法**」。
