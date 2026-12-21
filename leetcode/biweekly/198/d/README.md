@@ -28,8 +28,6 @@
 
 递归边界：当 $L=R$ 时子数组只有一个数，子数组最大值等于最小值，对答案的贡献为 $1$。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
-
 ## 优化前
 
 ```py [sol-Python3]
@@ -157,7 +155,7 @@ class Solution {
 class Solution {
 public:
     double extremumRatioSum(vector<int>& nums) {
-        double ans = 0.0;
+        double ans = 0;
 
         auto solve = [&](this auto&& solve, int l, int r) -> void {
             if (l == r) {
@@ -287,6 +285,8 @@ func extremumRatioSum(nums []int) (ans float64) {
 
 在递归函数外面创建数组，这样可以避免在递归中反复创建数组。
 
+此外，如果子数组 $[L,R]$ 所有数都相等，那么每个子数组的极值比都是 $1$，直接返回子数组的个数 $\dfrac{(R-L+1)(R-L+2)}{2}$。
+
 ```py [sol-Python3]
 class Solution:
     def extremumRatioSum(self, nums: list[int]) -> float:
@@ -298,8 +298,10 @@ class Solution:
         sum_max_min = [0] * m
 
         def solve(l: int, r: int) -> float:
-            if l == r:
-                return 1.0
+            x0 = nums[l]
+            if all(nums[i] == x0 for i in range(l + 1, r + 1)):
+                sz = r - l + 1
+                return sz * (sz + 1) // 2
 
             mid = (l + r) // 2
             res = solve(l, mid) + solve(mid + 1, r)
@@ -360,8 +362,17 @@ class Solution {
     }
 
     private double solve(int[] nums, int l, int r) {
-        if (l == r) {
-            return 1;
+        int x0 = nums[l];
+        boolean allSame = true;
+        for (int i = l + 1; i <= r; i++) {
+            if (nums[i] != x0) {
+                allSame = false;
+                break;
+            }
+        }
+        if (allSame) {
+            long sz = r - l + 1;
+            return sz * (sz + 1) / 2;
         }
 
         int mid = (l + r) >>> 1;
@@ -421,11 +432,20 @@ public:
         int m = (nums.size() + 3) / 2;
         vector<int> r_max(m), r_min(m), sum_max(m);
         vector<double> sum_min(m), sum_max_min(m);
-        double ans = 0.0;
+        double ans = 0;
 
         auto solve = [&](this auto&& solve, int l, int r) -> void {
-            if (l == r) {
-                ans++;
+            int x0 = nums[l];
+            bool all_same = true;
+            for (int i = l + 1; i <= r; i++) {
+                if (nums[i] != x0) {
+                    all_same = false;
+                    break;
+                }
+            }
+            if (all_same) {
+                long long sz = r - l + 1;
+                ans += sz * (sz + 1) / 2;
                 return;
             }
 
@@ -491,8 +511,17 @@ func extremumRatioSum(nums []int) (ans float64) {
 
 	var solve func(int, int)
 	solve = func(l, r int) {
-		if l == r {
-			ans++
+		x0 := nums[l]
+		allSame := true
+		for i := l + 1; i <= r; i++ {
+			if nums[i] != x0 {
+				allSame = false
+				break
+			}
+		}
+		if allSame {
+			sz := r - l + 1
+			ans += float64(sz * (sz + 1) / 2)
 			return
 		}
 

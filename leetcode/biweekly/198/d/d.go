@@ -13,8 +13,17 @@ func extremumRatioSum(nums []int) (ans float64) {
 
 	var solve func(int, int)
 	solve = func(l, r int) {
-		if l == r {
-			ans++
+		x0 := nums[l]
+		allSame := true
+		for i := l + 1; i <= r; i++ {
+			if nums[i] != x0 {
+				allSame = false
+				break
+			}
+		}
+		if allSame {
+			sz := r - l + 1
+			ans += float64(sz * (sz + 1) / 2)
 			return
 		}
 
