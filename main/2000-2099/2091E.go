@@ -26,7 +26,7 @@ func cf2091E(in io.Reader, out io.Writer) {
 		i := sort.SearchInts(primes, n+1) - 1
 		ans := 0
 		for a := 1; a <= n/2; a++ {
-			for i >= 0 && a*primes[i] > n {
+			for a*primes[i] > n {
 				i--
 			}
 			ans += i + 1
