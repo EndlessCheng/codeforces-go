@@ -1094,7 +1094,7 @@ func extremumRatioSum(nums []int) int64 {
 
 对于一个固定的 $\textit{mx}$，极值比 $\left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$ 只有 $\mathcal{O}(\sqrt \textit{mx})$ 个不同的值。
 
-导致 $\left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$ 相同的 $\textit{mn}$ 是一个连续的范围 $[a,b]$，这等价于 $\textit{mn}\ge a$ 的子数组个数减去 $\textit{mn} \ge b+1$ 的子数组个数（最大值都是 $\textit{mx}$）。
+导致 $\left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$ 相同的 $\textit{mn}$ 是一个连续的范围 $[a,b]$，可以用 $\textit{mn}\ge a$ 的子数组个数减去 $\textit{mn} \ge b+1$ 的子数组个数（最大值都是 $\textit{mx}$），求出 $\textit{mx}$ 与极值比都固定时的子数组个数。用子数组个数乘以极值比，加到答案中。
 
 外层循环枚举 $\textit{mx} = \textit{nums}[i]$，内层循环用 [数论分块](https://oi-wiki.org/math/number-theory/sqrt-decomposition/) 枚举 $\textit{mn}$ 的下界，只需枚举 $\mathcal{O}(\sqrt U)$ 个不同的下界。一共枚举 $\mathcal{O}(n\sqrt U)$ 次。
 
