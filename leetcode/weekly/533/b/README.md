@@ -1,4 +1,4 @@
-$\left\lfloor\dfrac{\textit{mn}}{\textit{mx}}\right\rfloor$ 只在 $\textit{mn} = \textit{mx}$ 时才是 $1$，其余均为 $0$。
+由于 $\textit{mn}\le \textit{mx}$，所以 $\left\lfloor\dfrac{\textit{mn}}{\textit{mx}}\right\rfloor$ 只在 $\textit{mn} = \textit{mx}$ 时才是 $1$，其余均为 $0$。
 
 只有所有元素都相同的子数组，才满足 $\textit{mn} = \textit{mx}$。
 
@@ -21,9 +21,9 @@ $$
 ```py [sol-Python3]
 class Solution:
     def extremumRatioSum(self, nums: list[int]) -> int:
-        ans = cnt = 0
-        for i, x in enumerate(nums):
-            if i == 0 or x != nums[i - 1]:
+        ans = cnt = 1
+        for pre, cur in pairwise(nums):
+            if cur != pre:
                 cnt = 1
             else:
                 cnt += 1
