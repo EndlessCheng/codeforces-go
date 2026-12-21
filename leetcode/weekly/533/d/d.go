@@ -80,18 +80,17 @@ func extremumRatioSum1(nums []int) int64 {
 
 	t := newSegmentTree(nums) // 维护区间最大值
 	mx := slices.Max(nums)
-	ans := n * (n + 1) / 2 * mx
+	ans := n * (n + 1) / 2 // k=1 的子数组一定合法
 	for i, x := range nums {
 		l, r := left[i], right[i]
+		tot := (i - l) * (r - i) // 最小值为 x 的子数组个数
 		for y := x * 2; y <= mx; y += x {
 			// 找到左右两侧最近的 >= y 的位置
 			p := t.findLast(1, 0, n-1, l+1, i, y)
 			q := t.findFirst(1, 0, n-1, i, r-1, y)
 			// 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-			ans -= (i - p) * (q - i)
+			ans += tot - (i-p)*(q-i) // 减去最大值 < y 的子数组个数
 		}
-		// 对于 k > mx/x 的情况，这些子数组都不合法
-		ans -= (i - l) * (r - i) * (mx - mx/x)
 	}
 	return int64(ans)
 }
@@ -126,10 +125,11 @@ func extremumRatioSum2(nums []int) int64 {
 	}
 
 	mx := slices.Max(nums)
-	ans := n * (n + 1) / 2 * mx
+	ans := n * (n + 1) / 2
 	stR := []int{} // 从右到左的单调递减栈
 	for i := n - 1; i >= 0; i-- {
 		x, l, r := nums[i], left[i], right[i]
+		tot := (i - l) * (r - i)
 
 		// 撤销在 i 的 push 操作
 		stL = stL[:len(stL)-1]
@@ -158,10 +158,8 @@ func extremumRatioSum2(nums []int) int64 {
 			}
 
 			// 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-			ans -= (i - p) * (q - i)
+			ans += tot - (i-p)*(q-i)
 		}
-		// 对于 k > mx/x 的情况，这些子数组都不合法
-		ans -= (i - l) * (r - i) * (mx - mx/x)
 
 		for len(stR) > 0 && nums[stR[len(stR)-1]] <= x {
 			stR = stR[:len(stR)-1]
@@ -196,7 +194,7 @@ func extremumRatioSum(nums []int) int64 {
 	}
 
 	type pair struct{ l, r int } // 开区间
-	ranges := make([]*pair, n) // ranges[i] 表示该下标范围内的每个元素值都小于当前阈值 y
+	ranges := make([]*pair, n)   // ranges[i] 表示该下标范围内的每个元素值都小于当前阈值 y
 	for i := range ranges {
 		ranges[i] = &pair{i - 1, i + 1}
 	}
@@ -221,7 +219,7 @@ func extremumRatioSum(nums []int) int64 {
 	for y, idx := range todo {
 		for _, i := range idx {
 			p := ranges[i]
-			tot := (i - left[i]) * (right[i] - i) // 最小值为 nums[i] 的子数组个数
+			tot := (i - left[i]) * (right[i] - i)                     // 最小值为 nums[i] 的子数组个数
 			cnt := tot - (i-max(left[i], p.l))*(min(right[i], p.r)-i) // 减去最大值 < y 的子数组个数
 			if cnt == 0 {
 				continue // 对于 x=nums[i]，更大的 y=k*x，最大值 < y 的子数组的个数仍然是 tot，所以 cnt 仍然为 0

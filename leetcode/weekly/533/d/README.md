@@ -1,49 +1,25 @@
-## 前置题目
-
-1. **单调栈贡献法**：[907. 子数组的最小值之和](https://leetcode.cn/problems/sum-of-subarray-minimums/)，[我的题解](https://leetcode.cn/problems/sum-of-subarray-minimums/solutions/1930857/gong-xian-fa-dan-diao-zhan-san-chong-shi-gxa5/)。
-2. **线段树二分**：[3479. 水果成篮 III](https://leetcode.cn/problems/fruits-into-baskets-iii/)，视频讲解 [从线段树二分的角度，带你发明线段树](https://www.bilibili.com/video/BV15gRaYZE5o/)。
-
 ## 横看成岭侧成峰
 
 一个最小值为 $\textit{mn}$，最大值为 $\textit{mx}$ 的子数组 $A$，对答案的贡献为 $k = \left\lfloor\dfrac{\textit{mx}}{\textit{mn}}\right\rfloor$。这可以拆分为 $k$ 类：
 
-- $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $\textit{mn}$ 的子数组。
-- $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $2\cdot \textit{mn}$ 的子数组。
-- $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $3\cdot \textit{mn}$ 的子数组。
+- $A$ 属于最小值为 $\textit{mn}$，最大值**至少**为 $\textit{mn}$ 的子数组。
+- $A$ 属于最小值为 $\textit{mn}$，最大值**至少**为 $2\cdot \textit{mn}$ 的子数组。
+- $A$ 属于最小值为 $\textit{mn}$，最大值**至少**为 $3\cdot \textit{mn}$ 的子数组。
 - ……
-- $A$ 属于最小值为 $\textit{mn}$，最大值至少为 $k\cdot \textit{mn}$ 的子数组。
+- $A$ 属于最小值为 $\textit{mn}$，最大值**至少**为 $k\cdot \textit{mn}$ 的子数组。
 - 每类都贡献了 $1$，一共贡献 $k$。
 
-问题等价于：
+每一类，一个子数组贡献了 $1$，每一类的总贡献就是这一类的子数组个数，所以问题等价于：
 
-- 计算每一类的子数组的个数。
+- 计算每一类的子数组的个数，求总和。
 
-类似 907 题，我们可以枚举 $x = \textit{nums}[i]$ 作为子数组的最小值，枚举 $x,2x,3x,\ldots$ 作为子数组最大值的下界，求出对应的子数组个数，加到答案中。
+类似 [907. 子数组的最小值之和](https://leetcode.cn/problems/sum-of-subarray-minimums/)，我们可以枚举 $x = \textit{nums}[i]$ 作为子数组的最小值，枚举 $x,2x,3x,\ldots$ 作为子数组最大值的下界，求出对应的子数组个数，加到答案中。
 
 由于 $\textit{nums}$ 所有元素互不相同，由调和级数可知，我们只会枚举 $\mathcal{O}(U\log n)$ 次，其中 $U=\max(\textit{nums})$。
 
-## 公式
+## 方法一：单调栈贡献法 + 二分
 
-设 $U=\max(\textit{nums})$，根据上面的讨论，答案为
-
-$$
-\sum_{k=1}^U 满足\ \textit{mx}\ge k\cdot \textit{mn}\ 的子数组的个数
-$$
-
-正难则反，用所有子数组的个数，减去不满足要求的子数组的个数。设 $m = \dfrac{n(n+1)}{2}$，上式变为
-
-$$
-\begin{aligned}
-    & \sum_{k=1}^U (m - 满足\ \textit{mx} < k\cdot \textit{mn}\ 的子数组的个数)      \\
-={} & mU - \sum_{k=2}^U 满足\ \textit{mx} < k\cdot \textit{mn}\ 的子数组的个数        \\
-\end{aligned}
-$$
-
-注意 $k=1$ 时 $\textit{mx}\ge \textit{mn}$ 恒成立，所以上式从 $k=2$ 开始。
-
-## 方法一：二分
-
-遍历 $\textit{nums}$，设 $x = \textit{nums}[i]$ 是子数组的最小值，枚举 $k$，把 $kx$ 作为子数组最大值的下界。
+遍历 $\textit{nums}$，设 $x = \textit{nums}[i]$ 是子数组的最小值。枚举 $k$，把 $kx$ 作为子数组最大值的下界。
 
 定义：
 
@@ -52,7 +28,15 @@ $$
 - $p[i]$ 是在 $[\textit{left}[i]+1, i]$ 中的 $\ge kx$ 的最近元素的下标。如果不存在则为 $\textit{left}[i]$。这可以用**线段树二分**求出（或者单调栈二分）。
 - $q[i]$ 是在 $[i,\textit{right}[i]-1]$ 中的 $\ge kx$ 的最近元素的下标。如果不存在则为 $\textit{right}[i]$。这可以用线段树二分求出。
 
-那么包含 $x$ 的最大值小于 $kx$ 的子数组：
+907 题告诉我们，最小值为 $x$ 的子数组个数为
+
+$$
+(i - \textit{left}[i])\cdot (\textit{right}[i] - i)
+$$
+
+从中减去最大值小于 $kx$ 的子数组个数，就得到了最大值 $\ge kx$ 的子数组个数。
+
+最大值小于 $kx$ 的子数组：
 
 - 左端点的范围为 $[p[i] + 1, i]$。
 - 右端点的范围为 $[i, q[i] - 1]$。
@@ -63,15 +47,21 @@ $$
 (i - p[i])\cdot(q[i] - i)
 $$
 
-**优化**：当 $kx > U$ 时，可以跳出内层循环（因为对于剩下的 $k$，$\textit{mx} < kx$ 恒成立）。这种包含 $x$ 的子数组的个数为
+所以最小值为 $x = \textit{nums}[i]$，最大值 $\ge kx$ 的子数组个数为
 
 $$
-(i - \textit{left}[i])\cdot(\textit{right}[i] - i)\cdot(U - \lfloor U/x \rfloor)
+(i - \textit{left}[i])\cdot (\textit{right}[i] - i) - (i - p[i])\cdot(q[i] - i)
 $$
+
+累加即为答案。
+
+代码实现时，由于 $k=1$ 时所有子数组都满足，所以可以初始化答案为 $\dfrac{n(n+1)}{2}$，$k$ 从 $2$ 开始枚举。
 
 [本题视频讲解](https://www.bilibili.com/video/BV1CvUWzjEDw/?t=13m16s)，欢迎点赞关注~
 
 ### 写法一：线段树二分
+
+**线段树二分**：[3479. 水果成篮 III](https://leetcode.cn/problems/fruits-into-baskets-iii/)，视频讲解 [从线段树二分的角度，带你发明线段树](https://www.bilibili.com/video/BV15gRaYZE5o/)。
 
 ```py [sol-Python3]
 class SegmentTree:
@@ -130,16 +120,15 @@ class Solution:
 
         t = SegmentTree(nums)  # 维护区间最大值
         mx = max(nums)
-        ans = n * (n + 1) // 2 * mx
+        ans = n * (n + 1) // 2  # k=1 的子数组一定合法
         for i, (x, l, r) in enumerate(zip(nums, left, right)):
+            tot = (i - l) * (r - i)  # 最小值为 x 的子数组个数
             for y in range(x * 2, mx + 1, x):
                 # 找到左右两侧最近的 >= y 的位置
                 p = t.find_last(1, 0, n - 1, l + 1, i, y)
                 q = t.find_first(1, 0, n - 1, i, r - 1, y)
                 # 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-                ans -= (i - p) * (q - i)
-            # 对于 k > mx/x 的情况，这些子数组都不合法
-            ans -= (i - l) * (r - i) * (mx - mx // x)
+                ans += tot - (i - p) * (q - i)  # 减去最大值 < y 的子数组个数
         return ans
 ```
 
@@ -219,20 +208,19 @@ class Solution {
         }
 
         SegmentTree t = new SegmentTree(nums); // 维护区间最大值
-        long ans = (long) n * (n + 1) / 2 * mx;
+        long ans = (long) n * (n + 1) / 2; // k=1 的子数组一定合法
         for (int i = 0; i < n; i++) {
             int x = nums[i];
             int l = left[i];
             int r = right[i];
+            long tot = (long) (i - l) * (r - i); // 最小值为 x 的子数组个数
             for (int y = x * 2; y <= mx; y += x) {
                 // 找到左右两侧最近的 >= y 的位置
                 int p = t.findLast(1, 0, n - 1, l + 1, i, y);
                 int q = t.findFirst(1, 0, n - 1, i, r - 1, y);
                 // 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-                ans -= (long) (i - p) * (q - i);
+                ans += tot - (long) (i - p) * (q - i); // 减去最大值 < y 的子数组个数
             }
-            // 对于 k > mx/x 的情况，这些子数组都不合法
-            ans -= (long) (i - l) * (r - i) * (mx - mx / x);
         }
         return ans;
     }
@@ -314,18 +302,17 @@ public:
 
         SegmentTree t(nums); // 维护区间最大值
         int mx = ranges::max(nums);
-        long long ans = 1LL * n * (n + 1) / 2 * mx;
+        long long ans = 1LL * n * (n + 1) / 2; // k=1 的子数组一定合法
         for (int i = 0; i < n; i++) {
             int x = nums[i], l = left[i], r = right[i];
+            long long tot = 1LL * (i - l) * (r - i); // 最小值为 x 的子数组个数
             for (int y = x * 2; y <= mx; y += x) {
                 // 找到左右两侧最近的 >= y 的位置
                 int p = t.find_last(1, 0, n - 1, l + 1, i, y);
                 int q = t.find_first(1, 0, n - 1, i, r - 1, y);
                 // 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-                ans -= 1LL * (i - p) * (q - i);
+                ans += tot - 1LL * (i - p) * (q - i); // 减去最大值 < y 的子数组个数
             }
-            // 对于 k > mx/x 的情况，这些子数组都不合法
-            ans -= 1LL * (i - l) * (r - i) * (mx - mx / x);
         }
         return ans;
     }
@@ -406,18 +393,17 @@ func extremumRatioSum(nums []int) int64 {
 
 	t := newSegmentTree(nums) // 维护区间最大值
 	mx := slices.Max(nums)
-	ans := n * (n + 1) / 2 * mx
+	ans := n * (n + 1) / 2 // k=1 的子数组一定合法
 	for i, x := range nums {
 		l, r := left[i], right[i]
+		tot := (i - l) * (r - i) // 最小值为 x 的子数组个数
 		for y := x * 2; y <= mx; y += x {
 			// 找到左右两侧最近的 >= y 的位置
 			p := t.findLast(1, 0, n-1, l+1, i, y)
 			q := t.findFirst(1, 0, n-1, i, r-1, y)
 			// 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-			ans -= (i - p) * (q - i)
+			ans += tot - (i-p)*(q-i) // 减去最大值 < y 的子数组个数
 		}
-		// 对于 k > mx/x 的情况，这些子数组都不合法
-		ans -= (i - l) * (r - i) * (mx - mx/x)
 	}
 	return int64(ans)
 }
@@ -449,10 +435,11 @@ class Solution:
             st_l.append(i)
 
         mx = max(nums)
-        ans = n * (n + 1) // 2 * mx
+        ans = n * (n + 1) // 2
         st_r = []  # 从右到左的单调递减栈
         for i in range(n - 1, -1, -1):
             x, l, r = nums[i], left[i], right[i]
+            tot = (i - l) * (r - i)
 
             # 撤销在 i 的 push 操作
             st_l.pop()
@@ -473,10 +460,7 @@ class Solution:
                 q = st_r[j] if j >= lo_r else r
 
                 # 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-                ans -= (i - p) * (q - i)
-
-            # 对于 k > mx/x 的情况，这些子数组都不合法
-            ans -= (i - l) * (r - i) * (mx - mx // x)
+                ans += tot - (i - p) * (q - i)
 
             while st_r and nums[st_r[-1]] <= x:
                 st_r.pop()
@@ -520,7 +504,7 @@ class Solution {
             stL[sizeL++] = i;
         }
 
-        long ans = (long) n * (n + 1) / 2 * mx;
+        long ans = (long) n * (n + 1) / 2;
         int[] stR = new int[n];
         int sizeR = 0;
 
@@ -528,6 +512,7 @@ class Solution {
             int x = nums[i];
             int l = left[i];
             int r = right[i];
+            long tot = (long) (i - l) * (r - i);
 
             // 撤销在 i 的 push 操作
             sizeL--;
@@ -588,11 +573,8 @@ class Solution {
                 int q = L > startR ? stR[L] : r;
 
                 // 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-                ans -= (long) (i - p) * (q - i);
+                ans += tot - (long) (i - p) * (q - i);
             }
-
-            // 对于 k > mx/x 的情况，这些子数组都不合法
-            ans -= (long) (i - l) * (r - i) * (mx - mx / x);
 
             while (sizeR > 0 && nums[stR[sizeR - 1]] <= x) {
                 sizeR--;
@@ -632,10 +614,11 @@ public:
         }
 
         int mx = ranges::max(nums);
-        long long ans = 1LL * n * (n + 1) / 2 * mx;
+        long long ans = 1LL * n * (n + 1) / 2;
         vector<int> st_r; // 从右到左的单调递减栈
         for (int i = n - 1; i >= 0; i--) {
             int x = nums[i], l = left[i], r = right[i];
+            long long tot = 1LL * (i - l) * (r - i);
 
             // 撤销在 i 的 push 操作
             st_l.pop_back();
@@ -658,11 +641,8 @@ public:
                 int q = it > it_r ? *--it : r;
 
                 // 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-                ans -= 1LL * (i - p) * (q - i);
+                ans += tot - 1LL * (i - p) * (q - i);
             }
-
-            // 对于 k > mx/x 的情况，这些子数组都不合法
-            ans -= 1LL * (i - l) * (r - i) * (mx - mx / x);
 
             while (!st_r.empty() && nums[st_r.back()] <= x) {
                 st_r.pop_back();
@@ -706,10 +686,11 @@ func extremumRatioSum(nums []int) int64 {
 	}
 
 	mx := slices.Max(nums)
-	ans := n * (n + 1) / 2 * mx
+	ans := n * (n + 1) / 2
 	stR := []int{} // 从右到左的单调递减栈
 	for i := n - 1; i >= 0; i-- {
 		x, l, r := nums[i], left[i], right[i]
+		tot := (i - l) * (r - i)
 
 		// 撤销在 i 的 push 操作
 		stL = stL[:len(stL)-1]
@@ -738,10 +719,8 @@ func extremumRatioSum(nums []int) int64 {
 			}
 
 			// 左端点在 [p+1, i]，右端点在 [i, q-1] 的子数组都不合法
-			ans -= (i - p) * (q - i)
+			ans += tot - (i-p)*(q-i)
 		}
-		// 对于 k > mx/x 的情况，这些子数组都不合法
-		ans -= (i - l) * (r - i) * (mx - mx/x)
 
 		for len(stR) > 0 && nums[stR[len(stR)-1]] <= x {
 			stR = stR[:len(stR)-1]
