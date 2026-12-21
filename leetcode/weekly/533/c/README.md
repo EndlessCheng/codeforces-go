@@ -162,9 +162,7 @@ class Solution {
         }
 
         int[] f = new int[mx + 2];
-        for (int i = 1; i <= nums[0]; i++) {
-            f[i] = 1;
-        }
+        Arrays.fill(f, 1, nums[0] + 1, 1);
 
         for (int i = 1; i < n; i++) {
             int x = nums[i];
@@ -195,9 +193,7 @@ public:
         constexpr int MOD = 1'000'000'007;
         int mx = ranges::max(nums);
         vector<int> f(mx + 2);
-        for (int i = 1; i <= nums[0]; i++) {
-            f[i] = 1;
-        }
+        fill(f.begin() + 1, f.begin() + nums[0] + 1, 1);
 
         for (int i = 1; i < nums.size(); i++) {
             int x = nums[i];
