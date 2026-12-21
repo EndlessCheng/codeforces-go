@@ -916,9 +916,7 @@ class Solution {
         }
         q[0] = Math.min(q[0], p[0]);
         q[1] = Math.max(q[1], p[1]);
-        for (int k = p[0] + 1; k < p[1]; k++) {
-            ranges[k] = q;
-        }
+        Arrays.fill(ranges, p[0] + 1, p[1], q);
     }
 }
 ```
@@ -965,9 +963,7 @@ public:
             }
             q->l = min(q->l, p->l);
             q->r = max(q->r, p->r);
-            for (int k = p->l + 1; k < p->r; k++) {
-                ranges[k] = q;
-            }
+            fill(ranges.begin() + p->l + 1, ranges.begin() + p->r, q);
         };
 
         long long ans = 1LL * n * (n + 1) / 2; // k=1 的子数组一定合法
