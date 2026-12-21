@@ -41,7 +41,7 @@ $$
 
 注意 $k=1$ 时 $\textit{mx}\ge \textit{mn}$ 恒成立，所以上式从 $k=2$ 开始。
 
-## 具体求法
+## 方法一：二分
 
 遍历 $\textit{nums}$，设 $x = \textit{nums}[i]$ 是子数组的最小值，枚举 $k$，把 $kx$ 作为子数组最大值的下界。
 
@@ -71,7 +71,7 @@ $$
 
 [本题视频讲解](https://www.bilibili.com/video/BV1CvUWzjEDw/?t=13m16s)，欢迎点赞关注~
 
-## 写法一：线段树二分
+### 写法一：线段树二分
 
 ```py [sol-Python3]
 class SegmentTree:
@@ -423,7 +423,7 @@ func extremumRatioSum(nums []int) int64 {
 }
 ```
 
-## 写法二：单调栈二分（常数更小）
+### 写法二：单调栈二分（常数更小）
 
 ```py [sol-Python3]
 class Solution:
@@ -754,8 +754,364 @@ func extremumRatioSum(nums []int) int64 {
 
 #### 复杂度分析
 
-- 时间复杂度：$\mathcal{O}(n + U\log ^2 n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums})$。单调栈以及初始化线段树均为 $\mathcal{O}(n)$。由调和级数可知，我们只会枚举 $\mathcal{O}(U\log n)$ 次，每次二分需要 $\mathcal{O}(\log n)$ 的时间。
+- 时间复杂度：$\mathcal{O}(U\log ^2 n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums})$。预处理 $\mathcal{O}(n)$。由调和级数可知，我们只会枚举 $\mathcal{O}(U\log n)$ 次，每次二分需要 $\mathcal{O}(\log n)$ 的时间。由于所有元素互不相同，所以 $n\le U$，所以时间复杂度为 $\mathcal{O}(n + U\log ^2 n) = \mathcal{O}(U\log ^2 n)$。
 - 空间复杂度：$\mathcal{O}(n)$。
+
+## 方法二：从小到大处理 + 启发式合并
+
+回顾上面的代码，假设把所有 $x$ 对应的 $y$ 全部合并到一个列表中，严格按照 $y$ 从小到大的顺序计算子数组个数，能否更快地求出 $p$ 和 $q$？
+
+定义 $\textit{ranges}[i] = (\ell,r)$ 表示包含 $i$ 的下标范围 $(\ell,r)$ 内的每个元素值都小于当前阈值 $y$。
+
+例如 $\textit{nums}=[6,3,1,5,2,4]$，现在 $y=4$，那么
+
+- $\textit{ranges}[1] = (0,3)$。
+- $\textit{ranges}[2] = (0,3)$。
+- $\textit{ranges}[4] = (3,5)$。
+
+对于 $x = \textit{nums}[2] = 1,\ y=4$ 的子数组个数（计算公式同方法一），我们可以通过 $\textit{ranges}[2]$ 立刻知道 $p=0,\ q=3$。
+
+处理完所有和 $y=4$ 相关的子数组个数后，下一个阈值为 $y'=5$，在处理 $5$ 之前，更新 $\textit{ranges}$：
+
+- $\textit{ranges}[1] = (0,5)$。
+- $\textit{ranges}[2] = (0,5)$。
+- $\textit{ranges}[3] = (0,5)$。
+- $\textit{ranges}[4] = (0,5)$。
+
+如何快速实现上述更新？
+
+更新之前 $\textit{ranges}[1] = \textit{ranges}[2] = (0,3)$。如果 $\textit{ranges}[1]$ 和 $\textit{ranges}[2]$ 都是同一个 pair 的引用（指针），那么只需把指向的 pair 更新为 $(0,5)$，即可完成对 $\textit{ranges}[1]$ 和 $\textit{ranges}[2]$ 的更新。所以 $\textit{ranges}[i]$ 要保存 pair 的引用（指针）。把这一引用（指针）叫做「代表 pair」。
+
+一般地，如果把 $\textit{ranges}$ 的 $[L_1,R_1]$ 与 $\textit{ranges}$ 的 $[L_2,R_2]$ 合并，并假设 $[L_1,R_1]$ 更短（如果不是则交换两个区间），那么：
+
+1. 先更新 $[L_2,R_2]$ 的代表 pair 为这两个区间的代表 pair 的并集（记作 $P$），这样所有 $[L_2,R_2]$ 中的 $\textit{ranges}[i]$ 都更新为 $P$。
+2. 然后把 $[L_1,R_1]$ 中的每个 $\textit{ranges}[i]$ 赋值为 $P$。
+
+为方便合并，定义初始值 $\textit{ranges}[i] = (i-1,i+1)$。
+
+```py [sol-Python3]
+class Solution:
+    def extremumRatioSum(self, nums: list[int]) -> int:
+        n = len(nums)
+        mx = max(nums)
+        pos = [-1] * (mx + 1)
+        todo = [[] for _ in range(mx + 1)]
+        left = [0] * n
+        right = [n] * n
+        st = [-1]
+        for i, x in enumerate(nums):
+            pos[x] = i
+            if x * 2 <= mx:
+                todo[x * 2].append(i)
+            while len(st) > 1 and nums[st[-1]] >= x:
+                right[st.pop()] = i
+            left[i] = st[-1]
+            st.append(i)
+
+        # ranges[i] 表示该下标范围（开区间）内的每个元素值都小于当前阈值 y
+        ranges = [[i - 1, i + 1] for i in range(n)]
+
+        # 启发式合并
+        def merge(i: int, j: int) -> None:
+            p, q = ranges[i], ranges[j]
+            if p[1] - p[0] > q[1] - q[0]:
+                p, q = q, p
+            l, r = p
+            q[0] = min(q[0], l)
+            q[1] = max(q[1], r)
+            for k in range(l + 1, r):
+                ranges[k] = q
+
+        ans = n * (n + 1) // 2  # k=1 的子数组一定合法
+
+        # 计算 mn = nums[i], mx >= y 的子数组个数
+        # 按照 y 从小到大的顺序处理
+        for y, idx in enumerate(todo):
+            for i in idx:
+                l, r = ranges[i]
+                tot = (i - left[i]) * (right[i] - i)  # 最小值为 nums[i] 的子数组个数
+                cnt = tot - (i - max(left[i], l)) * (min(right[i], r) - i)  # 减去最大值 < y 的子数组个数
+                if cnt == 0:
+                    continue  # 对于 x=nums[i]，更大的 y=k*x，最大值 < y 的子数组的个数仍然是 tot，所以 cnt 仍然为 0
+                ans += cnt
+                nxt = y + nums[i]
+                if nxt <= mx:
+                    todo[nxt].append(i)
+
+            todo[y] = None  # 保证空间复杂度
+
+            i = pos[y]
+            if i < 0:
+                continue
+            # 更新 ranges
+            if i > 0 and nums[i - 1] < y:
+                merge(i - 1, i)
+            if i < n - 1 and nums[i + 1] < y:
+                merge(i, i + 1)
+
+        return ans
+```
+
+```java [sol-Java]
+class Solution {
+    public long extremumRatioSum(int[] nums) {
+        int n = nums.length;
+        int mx = 0;
+        for (int x : nums) {
+            mx = Math.max(mx, x);
+        }
+
+        int[] pos = new int[mx + 1];
+        List<Integer>[] todo = new ArrayList[mx + 1];
+        Arrays.setAll(todo, _ -> new ArrayList<>());
+        int[] left = new int[n];
+        int[] right = new int[n];
+        Arrays.fill(right, n);
+        int[] st = new int[n + 1];
+        st[0] = -1;
+        int top = 0;
+
+        for (int i = 0; i < n; i++) {
+            int x = nums[i];
+            pos[x] = i + 1;
+            if (x * 2 <= mx) {
+                todo[x * 2].add(i);
+            }
+            while (top > 0 && nums[st[top]] >= x) {
+                right[st[top--]] = i;
+            }
+            left[i] = st[top];
+            st[++top] = i;
+        }
+
+        // ranges[i] 表示该下标范围（开区间）内的每个元素值都小于当前阈值 y
+        int[][] ranges = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            ranges[i][0] = i - 1;
+            ranges[i][1] = i + 1;
+        }
+
+        long ans = (long) n * (n + 1) / 2; // k=1 的子数组一定合法
+
+        // 计算 mn = nums[i], mx >= y 的子数组个数
+        // 按照 y 从小到大的顺序处理
+        for (int y = 0; y <= mx; y++) {
+            for (int i : todo[y]) {
+                int[] p = ranges[i];
+                long tot = (long) (i - left[i]) * (right[i] - i); // 最小值为 nums[i] 的子数组个数
+                long cnt = tot - (long) (i - Math.max(left[i], p[0])) * (Math.min(right[i], p[1]) - i); // 减去最大值 < y 的子数组个数
+                if (cnt == 0) {
+                    continue; // 对于 x=nums[i]，更大的 y=k*x，最大值 < y 的子数组的个数仍然是 tot，所以 cnt 仍然为 0
+                }
+                ans += cnt;
+                int nxt = y + nums[i];
+                if (nxt <= mx) {
+                    todo[nxt].add(i);
+                }
+            }
+            todo[y] = null; // 保证空间复杂度
+
+            int i = pos[y] - 1;
+            if (i < 0) {
+                continue;
+            }
+            // 更新 ranges
+            if (i > 0 && nums[i - 1] < y) {
+                merge(ranges, i - 1, i);
+            }
+            if (i < n - 1 && nums[i + 1] < y) {
+                merge(ranges, i, i + 1);
+            }
+        }
+        return ans;
+    }
+
+    // 启发式合并
+    private void merge(int[][] ranges, int i, int j) {
+        int[] p = ranges[i];
+        int[] q = ranges[j];
+        if (p[1] - p[0] > q[1] - q[0]) {
+            int[] tmp = p;
+            p = q;
+            q = tmp;
+        }
+        q[0] = Math.min(q[0], p[0]);
+        q[1] = Math.max(q[1], p[1]);
+        for (int k = p[0] + 1; k < p[1]; k++) {
+            ranges[k] = q;
+        }
+    }
+}
+```
+
+```cpp [sol-C++]
+class Solution {
+public:
+    long long extremumRatioSum(vector<int>& nums) {
+        int n = nums.size();
+        int mx = ranges::max(nums);
+        vector<int> pos(mx + 1, -1);
+        vector<vector<int>> todo(mx + 1);
+        vector<int> left(n), right(n, n);
+        vector<int> st{-1}; // vector 性能比 stack 好点
+        for (int i = 0; i < n; i++) {
+            int x = nums[i];
+            pos[x] = i;
+            if (x * 2 <= mx) {
+                todo[x * 2].push_back(i);
+            }
+            while (st.size() > 1 && nums[st.back()] >= x) {
+                right[st.back()] = i;
+                st.pop_back();
+            }
+            left[i] = st.back();
+            st.push_back(i);
+        }
+
+        // ranges[i] 表示该下标范围内的每个元素值都小于当前阈值 y
+        struct Pair { int l, r; }; // 开区间
+        vector<Pair> _pairs(n);
+        vector<Pair*> ranges(n);
+        for (int i = 0; i < n; i++) {
+            _pairs[i] = {i - 1, i + 1};
+            ranges[i] = &_pairs[i];
+        }
+
+        // 启发式合并
+        auto merge = [&](int i, int j) -> void {
+            Pair* p = ranges[i];
+            Pair* q = ranges[j];
+            if (p->r - p->l > q->r - q->l) {
+                swap(p, q);
+            }
+            q->l = min(q->l, p->l);
+            q->r = max(q->r, p->r);
+            for (int k = p->l + 1; k < p->r; k++) {
+                ranges[k] = q;
+            }
+        };
+
+        long long ans = 1LL * n * (n + 1) / 2; // k=1 的子数组一定合法
+
+        // 计算 mn = nums[i], mx >= y 的子数组个数
+        // 按照 y 从小到大的顺序处理
+        for (int y = 1; y <= mx; y++) {
+            for (int i : todo[y]) {
+                Pair* p = ranges[i];
+                long long tot = 1LL * (i - left[i]) * (right[i] - i); // 最小值为 nums[i] 的子数组个数
+                long long cnt = tot - 1LL * (i - max(left[i], p->l)) * (min(right[i], p->r) - i); // 减去最大值 < y 的子数组个数
+                if (cnt == 0) {
+                    continue; // 对于 x=nums[i]，更大的 y=k*x，最大值 < y 的子数组的个数仍然是 tot，所以 cnt 仍然为 0
+                }
+                ans += cnt;
+                int nxt = y + nums[i];
+                if (nxt <= mx) {
+                    todo[nxt].push_back(i);
+                }
+            }
+            vector<int>().swap(todo[y]); // 释放 todo[y] 的空间，保证空间复杂度
+
+            int i = pos[y];
+            if (i < 0) {
+                continue;
+            }
+            // 更新 ranges
+            if (i > 0 && nums[i - 1] < y) {
+                merge(i - 1, i);
+            }
+            if (i < n - 1 && nums[i + 1] < y) {
+                merge(i, i + 1);
+            }
+        }
+        return ans;
+    }
+};
+```
+
+```go [sol-Go]
+func extremumRatioSum(nums []int) int64 {
+	n := len(nums)
+	mx := slices.Max(nums)
+	pos := make([]int, mx+1)
+	todo := make([][]int, mx+1)
+	left := make([]int, n)
+	right := make([]int, n)
+	st := []int{-1}
+	for i, x := range nums {
+		pos[x] = i + 1
+		if x*2 <= mx {
+			todo[x*2] = append(todo[x*2], i)
+		}
+		for len(st) > 1 && nums[st[len(st)-1]] >= x {
+			right[st[len(st)-1]] = i
+			st = st[:len(st)-1]
+		}
+		left[i] = st[len(st)-1]
+		st = append(st, i)
+	}
+	for _, i := range st[1:] {
+		right[i] = n
+	}
+
+	type pair struct{ l, r int } // 开区间
+	ranges := make([]*pair, n) // ranges[i] 表示该下标范围内的每个元素值都小于当前阈值 y
+	for i := range ranges {
+		ranges[i] = &pair{i - 1, i + 1}
+	}
+
+	// 启发式合并
+	merge := func(i, j int) {
+		p, q := ranges[i], ranges[j]
+		if p.r-p.l > q.r-q.l {
+			p, q = q, p
+		}
+		q.l = min(q.l, p.l)
+		q.r = max(q.r, p.r)
+		for k := p.l + 1; k < p.r; k++ {
+			ranges[k] = q
+		}
+	}
+
+	ans := n * (n + 1) / 2 // k=1 的子数组一定合法
+
+	// 计算 mn = nums[i], mx >= y 的子数组个数
+	// 按照 y 从小到大的顺序处理
+	for y, idx := range todo {
+		for _, i := range idx {
+			p := ranges[i]
+			tot := (i - left[i]) * (right[i] - i) // 最小值为 nums[i] 的子数组个数
+			cnt := tot - (i-max(left[i], p.l))*(min(right[i], p.r)-i) // 减去最大值 < y 的子数组个数
+			if cnt == 0 {
+				continue // 对于 x=nums[i]，更大的 y=k*x，最大值 < y 的子数组的个数仍然是 tot，所以 cnt 仍然为 0
+			}
+			ans += cnt
+			nxt := y + nums[i]
+			if nxt <= mx {
+				todo[nxt] = append(todo[nxt], i)
+			}
+		}
+		todo[y] = nil // 保证空间复杂度
+
+		i := pos[y] - 1
+		if i < 0 {
+			continue
+		}
+		// 更新 ranges
+		if i > 0 && nums[i-1] < y {
+			merge(i-1, i)
+		}
+		if i < n-1 && nums[i+1] < y {
+			merge(i, i+1)
+		}
+	}
+	return int64(ans)
+}
+```
+
+#### 复杂度分析
+
+- 时间复杂度：$\mathcal{O}(U\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums})$。在启发式合并中，每个小区间的元素合并后，所在区间的长度至少翻倍，由于区间长度至多 $\mathcal{O}(n)$，所以至多翻倍 $\mathcal{O}(\log n)$ 次，所以所有合并的循环次数之和为 $\mathcal{O}(n\log n)$。同方法一，处理 $\textit{todo}$ 的二重循环的循环次数为 $\mathcal{O}(U\log n)$。由于所有元素互不相同，所以 $n\le U$，所以时间复杂度为 $\mathcal{O}(n\log n + U\log n) = \mathcal{O}(U\log n)$。
+- 空间复杂度：$\mathcal{O}(U)$。
 
 ## 专题训练
 
