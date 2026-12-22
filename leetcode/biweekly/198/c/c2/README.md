@@ -1,0 +1,1 @@
+本题和 [4146. 切换和衰减惩罚下的最大得分 I](https://leetcode.cn/problems/maximum-score-with-switching-and-decay-penalties-i/)  是一样的，请看 [我的题解](https://leetcode.cn/problems/maximum-score-with-switching-and-decay-penalties-i/solutions/4068257/wang-ge-tu-dppythonjavacgo-by-endlessche-kxyb/)。
