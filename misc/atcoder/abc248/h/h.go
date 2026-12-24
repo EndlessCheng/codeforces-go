@@ -55,14 +55,14 @@ func run(in io.Reader, out io.Writer) {
 					cnt[rmin[q]+mid+q]--
 				}
 
-				// r-i <= mx-mn <= r-i+k
 				// 最小最大都来自左半
+				// mx-mn <= r-i+k
 				// r >= mx-mn+i-k
 				minR := max(mx-mn+i-k, mid+1)
 				ans += max(mid+q-minR+1, 0)
 
 				// 最大来自左半，最小来自右半
-				// mx-mn <= r-i+k
+				// r-i <= mx-mn <= r-i+k
 				// max(mx+i-k, 2) <= mn+r <= mx+i
 				for s := max(mx+i-k, 2); s <= mx+i; s++ {
 					ans += cnt[s]
