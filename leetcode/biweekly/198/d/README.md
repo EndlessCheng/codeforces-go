@@ -16,7 +16,9 @@
 
 设 $q$ 是最大的满足子数组 $[M+1,j]$ 的最小值 $\ge \textit{lmin}$ 的下标 $j$。
 
-这样可以把右端点分为如下三段：
+这样可以把**子数组右端点**分为如下三段：
+
+![lc4147-c.png](https://pic.leetcode.cn/1798080480-NZTjps-lc4147-c.png)
 
 1. $M+1\le j\le \min(p,q)$。子数组 $[i,j]$ 的最大值为 $\textit{lmax}$，最小值为 $\textit{lmin}$，对答案的贡献为 $\dfrac{\textit{lmax}}{\textit{lmin}}(\min(p,q) - M)$。
 2. $\min(p,q) < j \le \max(p,q)$。
@@ -27,6 +29,8 @@
 于是，预处理三个前缀和数组，枚举 $i$ 的同时用双指针更新 $p$ 和 $q$，即可快速计算答案。
 
 递归边界：当 $L=R$ 时子数组只有一个数，子数组最大值等于最小值，对答案的贡献为 $1$。
+
+[本题视频讲解](https://www.bilibili.com/video/BV1CvUWzjEDw/?t=48m50s)，欢迎点赞关注~
 
 ## 优化前
 
@@ -169,7 +173,7 @@ public:
 
             // 预处理右半的前缀最大值、前缀最小值、三个前缀和
             int size = r - mid;
-            // 注意：在递归中创建 vector 很慢，更快的写法请看下面的写法二
+            // 注意：在递归中创建 vector 很慢，更快的写法请看下面的优化代码
             vector<int> r_max(size + 1), r_min(size + 1), sum_max(size + 1);
             vector<double> sum_min(size + 1), sum_max_min(size + 1);
             int mx = 0, mn = INT_MAX;
