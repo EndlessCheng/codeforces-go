@@ -1,0 +1,14 @@
+"abc"
+"bac"
+2
+
+"aab"
+"aba"
+2
+
+"abba"
+"baab"
+4
+
+
+
