@@ -1,12 +1,12 @@
-请先完成上一题 [4155. 按位与等于最大公约数的子数组数目 I](https://leetcode.cn/problems/number-of-subarrays-with-bitwise-and-equal-to-gcd-i/) 。
+请先完成 [上一题](https://leetcode.cn/problems/number-of-subarrays-with-bitwise-and-equal-to-gcd-i/)。
 
 本题先把询问按照右端点分组（离线），然后在计算 LogTrick 的过程中，回答右端点为 $i$ 的所有询问。
 
-定义 $\textit{cnt}[L]$ 表示左端点为 $L$ 的合法子数组的个数。那么询问 $[\ell,r]$ 等价于：
+定义 $\textit{cnt}[L]$ 表示左端点为 $L$ 的合法子数组的个数。那么询问 $[\ell,i]$ 等价于：
 
-- 计算 $\textit{cnt}[\ell] + \textit{cnt}[\ell+1] + \cdots + \textit{cnt}[r]$。
+- 计算 $\textit{cnt}[\ell] + \textit{cnt}[\ell+1] + \cdots + \textit{cnt}[i]$。
 
-LogTrick 帮我们找到了左端点在 $[\textit{left}, \textit{right}]$ 中，右端点固定为 $i$ 的子数组，与值都是同一个值，GCD 都是同一个值。如果这两个值相等，那么把 $\textit{cnt}$ 的子数组 $[\textit{left}, \textit{right}]$ 都增加 $1$。
+LogTrick 帮我们找到了左端点在 $[\textit{left}, \textit{right}]$ 中，右端点固定为 $i$ 的子数组，与值都是同一个值，GCD 都是同一个值。如果这两个值相等，那么左端点在 $[\textit{left}, \textit{right}]$ 中，右端点固定为 $i$ 的子数组都是合法子数组。相应地，把 $\textit{cnt}$ 的子数组 $[\textit{left}, \textit{right}]$ 都增加 $1$。
 
 如此更新后，查询 $\textit{cnt}$ 的 $[\ell,i]$ 子数组和，即为询问 $[\ell,i]$ 的答案。
 

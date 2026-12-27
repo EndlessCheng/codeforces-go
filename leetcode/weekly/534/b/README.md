@@ -239,6 +239,10 @@ func findPermutationDifference(s, t string) (ans int64) {
 - 时间复杂度：$\mathcal{O}(n)$ 或 $\mathcal{O}(n + |\Sigma|)$，其中 $n$ 是 $\textit{nums}$ 的长度，$|\Sigma|=26$ 是字符集合的大小。
 - 空间复杂度：$\mathcal{O}(|\Sigma|)$。
 
+## 专题训练
+
+见下面贪心与思维题单的「**§5.5 贡献法**」。
+
 ## 分类题单
 
 [如何科学刷题？](https://leetcode.cn/discuss/post/3141566/ru-he-ke-xue-shua-ti-by-endlesscheng-q3yd/)
