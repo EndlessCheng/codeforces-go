@@ -400,7 +400,7 @@ func gcd(a, b int) int {
 #### 复杂度分析
 
 - 时间复杂度：$\mathcal{O}((n\log U + q)\log n)$，其中 $n$ 是 $\textit{nums}$ 的长度，$q$ 是 $\textit{queries}$ 的长度，$U=\max(\textit{nums})$。有 $\mathcal{O}(n\log U)$ 次更新操作（原理见上一题的复杂度分析）和 $\mathcal{O}(q)$ 次查询操作，每次 $\mathcal{O}(\log n)$ 时间。
-- 空间复杂度：$\mathcal{O}(n + q)$。
+- 空间复杂度：$\mathcal{O}(n + q)$。`data` 长度为 $\mathcal{O}(\log U)$，由于 `data` 长度 $\le n$，所以 $\mathcal{O}(n + q + \log U) = \mathcal{O}(n+q)$。
 
 ## 专题训练
 
