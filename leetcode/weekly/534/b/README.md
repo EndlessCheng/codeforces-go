@@ -6,7 +6,7 @@
 
 注意题目保证 $s$ 和 $t$ 每种字母的个数都相等。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1jv25zBEoE/)，欢迎点赞关注~
 
 ```py [sol-Python3]
 class Solution:
@@ -17,8 +17,11 @@ class Solution:
             pos_s[x].append(i)
             pos_t[y].append(i)
 
-        return sum(abs(p - q) for ch in pos_s
-                   for p, q in zip(pos_s[ch], pos_t[ch]))
+        ans = 0
+        for ch in pos_s:
+            for p, q in zip(pos_s[ch], pos_t[ch]):
+                ans += abs(p - q)
+        return ans
 ```
 
 ```java [sol-Java]
@@ -105,7 +108,7 @@ func abs(x int) int {
 
 把区间 $[p,q)$ 画在数轴上，横看成岭侧成峰，对于下标 $i$，如果有 $d$ 条线跨过了下标 $i$，那么下标 $i$ 对答案的贡献就是 $d$。
 
-例如 $s[0,i]$ 有 $2$ 个 $\texttt{a}$，$t[0,i]$ 有 $0$ 个 $\texttt{a}$，为了完成匹配，必须有两条线跨过 $i$。
+例如 $s[0,i]$ 有 $3$ 个 $\texttt{a}$，$t[0,i]$ 有 $1$ 个 $\texttt{a}$，为了完成匹配，必须有 $3-1=2$ 条线跨过 $i$。
 
 于是，定义 $d_i[c]$ 表示 $s[0,i]$ 中的字母 $c$ 的个数与 $t[0,i]$ 中的字母 $c$ 的个数的绝对差，那么下标 $i$ 对答案的贡献为
 
@@ -113,7 +116,7 @@ $$
 \textit{sumD} = \sum_{c=0}^{25} d_i[c]
 $$
 
-由于每个下标 $i$ 只会让 $d_i$ 中的至多两个元素发生变化，所以可以 $\mathcal{O}(1)$ 维护 $\textit{sumD}$。
+由于每个下标 $i$ 只会让 $d_i$ 中的至多两个元素发生变化，我们可以 $\mathcal{O}(1)$ 维护 $\textit{sumD}$。
 
 ```py [sol-Python3]
 class Solution:
@@ -136,15 +139,16 @@ class Solution:
 ```py [sol-Python3 数组]
 class Solution:
     def findPermutationDifference(self, s: str, t: str) -> int:
+        ord_a = ord('a')
         d = [0] * 26
         ans = sum_d = 0
 
         for a, b in zip(s, t):
-            x = ord(a) - 97
+            x = ord(a) - ord_a
             sum_d += -1 if d[x] < 0 else 1
             d[x] += 1
 
-            y = ord(b) - 97
+            y = ord(b) - ord_a
             d[y] -= 1
             sum_d += 1 if d[y] < 0 else -1
 

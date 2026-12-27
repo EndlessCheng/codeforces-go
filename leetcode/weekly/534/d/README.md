@@ -1,4 +1,4 @@
-请先完成上一题。
+请先完成上一题 [4155. 按位与等于最大公约数的子数组数目 I](https://leetcode.cn/problems/number-of-subarrays-with-bitwise-and-equal-to-gcd-i/) 。
 
 本题先把询问按照右端点分组（离线），然后在计算 LogTrick 的过程中，回答右端点为 $i$ 的所有询问。
 
@@ -12,7 +12,7 @@ LogTrick 帮我们找到了左端点在 $[\textit{left}, \textit{right}]$ 中，
 
 所以我们需要一个支持**区间加、区间求和**的数据结构，这可以用 Lazy 线段树，也可以用差分树状数组，我用的后者。
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1jv25zBEoE/?t=26m52s)，欢迎点赞关注~
 
 ```py [sol-Python3]
 # 支持区间加、区间求和
@@ -22,10 +22,12 @@ class FenwickTree:
         self.g = [0] * (n + 1)
 
     def _add(self, i: int, val: int) -> None:
+        f = self.f  # 避免在循环中反复执行 self.
+        g = self.g
         iv = i * val
-        while i < len(self.f):
-            self.f[i] += val
-            self.g[i] += iv
+        while i < len(f):
+            f[i] += val
+            g[i] += iv
             i += i & -i
 
     # a[l] 到 a[r] 都增加 val
@@ -37,11 +39,13 @@ class FenwickTree:
     # 求前缀和 a[1] + ... + a[i]
     # 1<=i<=n
     def pre(self, i: int) -> int:
+        f = self.f  # 避免在循环中反复执行 self.
+        g = self.g
         s0 = s1 = 0
         i0 = i
         while i > 0:
-            s0 += self.f[i]
-            s1 += self.g[i]
+            s0 += f[i]
+            s1 += g[i]
             i &= i - 1
         return (i0 + 1) * s0 - s1
 
@@ -277,14 +281,9 @@ public:
             data.push_back({x, x, i});
 
             // 原地去重（相同与值和 GCD 只保留最左边的）
-            int m = 1;
-            for (int j = 1; j < data.size(); j++) {
-                if (data[j][0] != data[j - 1][0] || data[j][1] != data[j - 1][1]) {
-                    data[m++] = data[j];
-                }
-            }
-            data.resize(m);
+            data.erase(ranges::unique(data, {}, [](auto& a) { return pair{a[0], a[1]}; }).begin(), data.end());
 
+            int m = data.size();
             for (int k = 0; k < m; k++) {
                 auto& [and_val, gcd_val, left] = data[k];
                 // 对于左端点在 [left, right]，右端点为 i 的子数组，与值都是 and_val，GCD 都是 gcd_val

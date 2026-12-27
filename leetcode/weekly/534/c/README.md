@@ -2,7 +2,7 @@
 
 本题可以把子数组 AND 和子数组 GCD **绑定成一个 pair**，参与 LogTrick 的计算，就可以套模板啦~
 
-周日下午两点 [B站@灵茶山艾府](https://space.bilibili.com/206214) 直播讲题，欢迎关注~
+[本题视频讲解](https://www.bilibili.com/video/BV1jv25zBEoE/?t=15m50s)，欢迎点赞关注~
 
 ```py [sol-Python3]
 class Solution:
@@ -105,14 +105,9 @@ public:
             data.push_back({x, x, i});
 
             // 原地去重（相同与值和 GCD 只保留最左边的）
-            int m = 1;
-            for (int j = 1; j < data.size(); j++) {
-                if (data[j][0] != data[j - 1][0] || data[j][1] != data[j - 1][1]) {
-                    data[m++] = data[j];
-                }
-            }
-            data.resize(m);
+            data.erase(ranges::unique(data, {}, [](auto& a) { return pair{a[0], a[1]}; }).begin(), data.end());
 
+            int m = data.size();
             for (int k = 0; k < m; k++) {
                 auto& [and_val, gcd_val, left] = data[k];
                 // 对于左端点在 [left, right]，右端点为 i 的子数组，与值都是 and_val，GCD 都是 gcd_val
