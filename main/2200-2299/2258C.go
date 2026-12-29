@@ -3,7 +3,7 @@ package main
 import . "fmt"
 
 // https://github.com/EndlessCheng
-func q(x, y, d int) (ok bool) {
+func q58(x, y, d int) (ok bool) {
 	Println("?", x, y, d)
 	Scan(&ok)
 	return
@@ -16,7 +16,7 @@ func cf2258C() {
 		x, d := 1, 0
 		f := func() {
 			for i := 2; i <= n; i++ {
-				for q(x, i, d+1) {
+				for q58(x, i, d+1) {
 					d++
 					end = i
 				}
