@@ -323,6 +323,7 @@ https://codeforces.com/problemset/problem/2248/B 1000
 https://codeforces.com/problemset/problem/1550/B 1000
 https://codeforces.com/problemset/problem/1920/B 1100
 https://codeforces.com/problemset/problem/1993/B 1100
+https://codeforces.com/problemset/problem/2231/B 1100
 https://codeforces.com/problemset/problem/2241/D 1100 从左到右贪心
 https://codeforces.com/problemset/problem/2047/B O(n) 做法约 1200
 https://codeforces.com/problemset/problem/2117/C 1200
@@ -1457,6 +1458,7 @@ func _() {
 	// https://codeforces.com/problemset/problem/2175/B 1300
 	// https://codeforces.com/problemset/problem/1923/C 1400 构造
 	// https://codeforces.com/problemset/problem/1141/C 1500
+	// https://codeforces.com/problemset/problem/2257/D 1600
 	// https://codeforces.com/problemset/problem/2009/F 1700
 	// https://atcoder.jp/contests/abc450/tasks/abc450_e 1734 ~CF
 	// https://codeforces.com/problemset/problem/2259/G 1900
