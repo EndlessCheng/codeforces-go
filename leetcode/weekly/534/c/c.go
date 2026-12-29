@@ -3,7 +3,7 @@ package main
 import "slices"
 
 // https://space.bilibili.com/206214
-func countSubarrays(nums []int) (ans int64) {
+func countSubarrays1(nums []int) (ans int64) {
 	type tuple struct{ and, gcd, left int } // 子数组与值，子数组 GCD，最小左端点
 	data := []tuple{}
 
@@ -33,6 +33,32 @@ func countSubarrays(nums []int) (ans int64) {
 	}
 
 	return
+}
+
+// 原地写法
+func countSubarrays(nums []int) (ans int64) {
+	gcds := slices.Clone(nums)
+	same := 0 // 右端点为 i 的合法子数组个数
+
+	for i, x := range nums {
+		same++ // 子数组 [i, i] 一定合法
+		for j := i - 1; j >= 0; j-- {
+			if nums[j]&x == nums[j] && x%gcds[j] == 0 {
+				break // AND 和 GCD 都不变
+			}
+			if nums[j] == gcds[j] {
+				same-- // 下面修改后，二者不相等，右端点为 i 的合法子数组个数减少一
+			}
+			nums[j] &= x
+			gcds[j] = gcd(gcds[j], x)
+			if nums[j] == gcds[j] {
+				same++ // 右端点为 i 的合法子数组个数增加一
+			}
+		}
+		ans += int64(same)
+	}
+
+	return ans
 }
 
 func gcd(a, b int) int {

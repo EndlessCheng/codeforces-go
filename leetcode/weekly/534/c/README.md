@@ -1,6 +1,8 @@
+## 写法一：标准模板
+
 请看 [LogTrick 入门教程](https://zhuanlan.zhihu.com/p/1933215367158830792)。
 
-本题可以把子数组 AND 和子数组 GCD **绑定成一个 pair**，参与 LogTrick 的计算，就可以套模板啦~
+把子数组 AND 和子数组 GCD **绑定成一个 pair**，就可以套 LogTrick 模板啦~
 
 [本题视频讲解](https://www.bilibili.com/video/BV1jv25zBEoE/?t=15m50s)，欢迎点赞关注~
 
@@ -168,6 +170,144 @@ func gcd(a, b int) int {
 
 - 时间复杂度：$\mathcal{O}(n\log U)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums})$。对于一个固定的右端点 $R$，当左端点 $L$ 不断向左移动，子数组 AND 只会变化 $\mathcal{O}(\log U)$ 次，子数组 GCD 只会变化 $\mathcal{O}(\log U)$ 次（GCD 要么不变要么至少减半），一共发生了 $\mathcal{O}(\log U) + \mathcal{O}(\log U) = \mathcal{O}(\log U)$ 次变化。此外，这也说明对于一个固定的右端点，子数组 GCD 的总循环次数为 $\mathcal{O}(\log U)$，一共循环了 $\mathcal{O}(n\log U)$ 次。
 - 空间复杂度：$\mathcal{O}(\log U)$。
+
+## 写法二：原地
+
+复制一份 $\textit{nums}$ 数组，记作 $\textit{gcds}$。然后套用 [LogTrick 入门教程](https://zhuanlan.zhihu.com/p/1933215367158830792) 中的原地写法。
+
+```py [sol-Python3]
+class Solution:
+    def countSubarrays(self, nums: list[int]) -> int:
+        gcds = nums.copy()
+        ans = same = 0  # same 记录右端点为 i 的合法子数组个数
+
+        for i, x in enumerate(nums):
+            same += 1  # 子数组 [i, i] 一定合法
+            for j in range(i - 1, -1, -1):
+                # nums[j] | x == x 等价于 nums[j] & x == nums[j]
+                if nums[j] | x == x and x % gcds[j] == 0:
+                    break  # AND 和 GCD 都不变
+                if nums[j] == gcds[j]:
+                    same -= 1  # 下面修改后，二者不相等，右端点为 i 的合法子数组个数减少一
+                nums[j] &= x
+                gcds[j] = gcd(gcds[j], x)
+                if nums[j] == gcds[j]:
+                    same += 1  # 右端点为 i 的合法子数组个数增加一
+            ans += same
+
+        return ans
+```
+
+```java [sol-Java]
+class Solution {
+    public long countSubarrays(int[] nums) {
+        int[] gcds = nums.clone();
+        int same = 0; // 右端点为 i 的合法子数组个数
+        long ans = 0;
+
+        for (int i = 0; i < nums.length; i++) {
+            int x = nums[i];
+            same++; // 子数组 [i, i] 一定合法
+            for (int j = i - 1; j >= 0; j--) {
+                if ((nums[j] & x) == nums[j] && x % gcds[j] == 0) {
+                    break; // AND 和 GCD 都不变
+                }
+                if (nums[j] == gcds[j]) {
+                    same--; // 下面修改后，二者不相等，右端点为 i 的合法子数组个数减少一
+                }
+                nums[j] &= x;
+                gcds[j] = gcd(gcds[j], x);
+                if (nums[j] == gcds[j]) {
+                    same++; // 右端点为 i 的合法子数组个数增加一
+                }
+            }
+            ans += same;
+        }
+
+        return ans;
+    }
+
+    private int gcd(int a, int b) {
+        while (a != 0) {
+            int tmp = a;
+            a = b % a;
+            b = tmp;
+        }
+        return b;
+    }
+}
+```
+
+```cpp [sol-C++]
+class Solution {
+public:
+    long long countSubarrays(vector<int>& nums) {
+        auto gcds = nums;
+        int same = 0; // 右端点为 i 的合法子数组个数
+        long long ans = 0;
+
+        for (int i = 0; i < nums.size(); i++) {
+            int x = nums[i];
+            same++; // 子数组 [i, i] 一定合法
+            for (int j = i - 1; j >= 0; j--) {
+                if ((nums[j] & x) == nums[j] && x % gcds[j] == 0) {
+                    break; // AND 和 GCD 都不变
+                }
+                if (nums[j] == gcds[j]) {
+                    same--; // 下面修改后，二者不相等，右端点为 i 的合法子数组个数减少一
+                }
+                nums[j] &= x;
+                gcds[j] = gcd(gcds[j], x);
+                if (nums[j] == gcds[j]) {
+                    same++; // 右端点为 i 的合法子数组个数增加一
+                }
+            }
+            ans += same;
+        }
+
+        return ans;
+    }
+};
+```
+
+```go [sol-Go]
+func countSubarrays(nums []int) (ans int64) {
+	gcds := slices.Clone(nums)
+	same := 0 // 右端点为 i 的合法子数组个数
+
+	for i, x := range nums {
+		same++ // 子数组 [i, i] 一定合法
+		for j := i - 1; j >= 0; j-- {
+			if nums[j]&x == nums[j] && x%gcds[j] == 0 {
+				break // AND 和 GCD 都不变
+			}
+			if nums[j] == gcds[j] {
+				same-- // 下面修改后，二者不相等，右端点为 i 的合法子数组个数减少一
+			}
+			nums[j] &= x
+			gcds[j] = gcd(gcds[j], x)
+			if nums[j] == gcds[j] {
+				same++ // 右端点为 i 的合法子数组个数增加一
+			}
+		}
+		ans += int64(same)
+	}
+
+	return
+}
+
+func gcd(a, b int) int {
+	for a != 0 {
+		a, b = b%a, a
+	}
+	return b
+}
+```
+
+#### 复杂度分析
+
+- 时间复杂度：$\mathcal{O}(n\log U)$，其中 $n$ 是 $\textit{nums}$ 的长度，$U=\max(\textit{nums})$。理由同写法一。
+- 空间复杂度：$\mathcal{O}(n)$。注：如果能把两个 $32$ 位整数保存到同一个 $64$ 位整数的高低位（如 Go 语言），那么可以做到 $\mathcal{O}(1)$ 空间。
 
 ## 专题训练
 
