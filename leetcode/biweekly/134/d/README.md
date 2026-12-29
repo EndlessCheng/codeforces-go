@@ -284,7 +284,7 @@ func countSubarrays(nums []int, k int) (ans int64) {
 
 见 [原理讲解（方法二）](https://leetcode.cn/problems/find-subarray-with-bitwise-or-closest-to-k/solutions/2798206/li-yong-and-de-xing-zhi-pythonjavacgo-by-gg4d/)。
 
-对于本题，用「AND 的结果为 $k$ 的子数组个数」减去「AND 的结果为 $k+1$ 的子数组个数」，就得到了「AND 的结果恰好为 $k$ 的子数组个数」。
+用「AND 值 $\ge k$ 的子数组个数」减去「AND 值 $\ge k+1$ 的子数组个数」，就得到了「AND 值恰好为 $k$ 的子数组个数」。
 
 ```py [sol-Python3]
 class Solution:
